@@ -25,7 +25,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Open+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
-    <link rel="stylesheet" href="assets/theme.css?v=40" />
+    <link rel="stylesheet" href="assets/theme.css?v=41" />
     <script src="https://cdn.tailwindcss.com"></script>
     <script id="tailwind-config">
         tailwind.config = {
@@ -586,7 +586,7 @@
             <div class="max-w-[1100px] mx-auto">
                 <p class="section-label mb-2">Fluid Mechanics Lab</p>
                 <h2 class="font-heading text-3xl md:text-4xl font-bold mb-4">Nine experiments, one term.</h2>
-                <p class="text-dim text-lg leading-relaxed max-w-[640px] mb-8">Group lab, ENGR&nbsp;356L, Fall 2026. Photos of the rigs we used, then each experiment's result and the reason behind it, taken from our lab reports. From Experiment&nbsp;4 on, I wrote the data and calculations sections.</p>
+                <p class="text-dim text-lg leading-relaxed max-w-[640px] mb-8">Group lab, ENGR&nbsp;356L, Fall 2026. Photos of the rigs we used, then each experiment's result and the reason behind it, taken from our lab reports. I wrote the data and calculations sections of all nine reports.</p>
                 <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
                     <figure class="card sm:col-span-2 lg:col-span-3" style="overflow:hidden;display:flex;flex-direction:column;margin:0;">
                         <img src="assets/fluid-lab-final-day.jpg" alt="Qutaiba in a lab coat with Mr. Sarmad in the AUIS fluid mechanics lab" width="1200" height="775" loading="lazy" style="display:block;width:100%;height:auto" />
@@ -663,7 +663,7 @@
                     <p class="section-label mb-2">Projects</p>
                     <h2 class="font-heading text-3xl md:text-4xl font-bold">Built, shipped, documented.</h2>
                 </div>
-                <p class="text-dim mb-10 max-w-[640px]">Six pieces of work I will stand behind. A
+                <p class="text-dim mb-10 max-w-[640px]">Five pieces of work I will stand behind. A
                     <span class="font-mono text-xs">Live</span> tag means it is deployed and you can click it
                     right now.</p>
 
@@ -680,7 +680,7 @@
                         <div class="pcard-media">
                             <img src="assets/beam-setup-photo.jpg"
                                 alt="The cantilever beam rig on the bench — steel beam clamped at one end, strain gauge wired to an Arduino"
-                                width="455" height="607" loading="lazy" />
+                                width="455" height="607" loading="lazy" style="object-position:center 30%" />
                         </div>
                         <div class="p-5 flex flex-col gap-2.5 flex-grow">
                             <p class="cat-tag">Engineering</p>
@@ -743,59 +743,12 @@
                         </div>
                     </article>
 
-                    <!-- Websites — NeuroForge, C2C Club and Habit Forest now live on one page
-                         whose subject is the AI-assisted process, not the three apps. -->
-                    <article class="card pcard flex flex-col overflow-hidden">
-                        <div class="pcard-media">
-                            <span class="badge badge-live badge-float">3 live</span>
-                            <img src="assets/c2c-hero.png"
-                                alt="The C2C Club homepage — one of three deployed web apps"
-                                width="2561" height="1238" loading="lazy" />
-                        </div>
-                        <div class="p-5 flex flex-col gap-2.5 flex-grow">
-                            <p class="cat-tag">Web</p>
-                            <h3 class="font-heading text-lg font-bold leading-snug">Websites, built with AI</h3>
-                            <p class="text-dim text-sm leading-relaxed flex-grow">
-                                Three deployed web apps — NeuroForge, C2C Club and Habit Forest — and an
-                                honest account of what a language model was actually worth in building
-                                them: where it helped, where it cost me time, and what I had to write myself.
-                            </p>
-                            <p><span class="tag">Next.js</span><span class="tag">Firebase</span><span class="tag">PWA</span></p>
-                            <a href="projects/websites.html" class="text-sm font-mono text-accent-ink hover:underline mt-1">&rarr; Read the write-up</a>
-                        </div>
-                    </article>
-
-                    <!-- Sawtooth Wave Generator — no photograph exists, so the pixel art stands in -->
-                    <article class="card pcard flex flex-col overflow-hidden">
-                        <!-- No pivot to animate here: both hands are committed to
-                             the wrench and it is seated on the bolt, so swinging
-                             anything would slide the jaw off the nut. The metal
-                             catches the light instead — a specular highlight on
-                             the nut and a dimmer one further down the beam. -->
-                        <div class="pcard-media is-figure">
-                            <img src="assets/pose-engineering.png" alt="" aria-hidden="true"
-                                width="896" height="1193" loading="lazy" />
-                            <img class="fig-glint" src="assets/pose-engineering-glow.png" alt=""
-                                aria-hidden="true" width="896" height="1193" loading="lazy" />
-                        </div>
-                        <div class="p-5 flex flex-col gap-2.5 flex-grow">
-                            <p class="cat-tag">Engineering</p>
-                            <h3 class="font-heading text-lg font-bold leading-snug">Sawtooth Wave Generator</h3>
-                            <p class="text-dim text-sm leading-relaxed flex-grow">
-                                Analog op-amp circuit generating asymmetric sawtooth waveforms — a Schmitt
-                                trigger driving an integrator through a diode RC network. Built and tested on breadboard.
-                            </p>
-                            <p><span class="tag">Op-amp</span><span class="tag">Schmitt trigger</span><span class="tag">&plusmn;12V</span></p>
-                            <a href="projects/sawtooth-generator.html" class="text-sm font-mono text-accent-ink hover:underline mt-1">&rarr; Case study</a>
-                        </div>
-                    </article>
-
                     <!-- Vehicle Safety Inspection Lecture -->
                     <article class="card pcard flex flex-col overflow-hidden">
                         <div class="pcard-media">
                             <img src="assets/lecture-bridgestone-1.jpg"
                                 alt="Qutaiba delivering the tire safety session to Bridgestone interns"
-                                width="1200" height="1600" loading="lazy" />
+                                width="1200" height="1600" loading="lazy" style="object-position:center 45%" />
                         </div>
                         <div class="p-5 flex flex-col gap-2.5 flex-grow">
                             <p class="cat-tag">Engineering &middot; Delivered</p>

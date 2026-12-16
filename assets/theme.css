@@ -265,21 +265,16 @@ h1, h2, h3, h4, h5, h6 {
     margin-left: 0.35rem;
 }
 
-/* Image band. Fixed height + cover, never a square crop: these assets range
-   from a 2.7:1 screenshot to a 3:4 lab photo, and squaring them would throw
-   away the half of the frame that carries the meaning. */
+/* Image band. One 16:10 frame on every card, phone or desktop, so the photos
+   line up across a row. The old fixed 230px band on a ~530px card was 2.3:1,
+   which kept only the top third of a portrait photo (the lecture photo lost
+   the speaker's face). Each card's img sets its own object-position. */
 .pcard-media {
     position: relative;
-    height: 170px;
+    aspect-ratio: 16 / 10;
     background: var(--color-bg-2);
     border-bottom: 1px solid var(--color-border);
     overflow: hidden;
-}
-
-/* Two columns instead of three makes each card roughly 530px wide, where a
-   170px band reads as a thin strip rather than an image. */
-@media (min-width: 640px) {
-    .pcard-media { height: 230px; }
 }
 
 .pcard-media img {
