@@ -25,7 +25,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Open+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
-    <link rel="stylesheet" href="assets/theme.css?v=43" />
+    <link rel="stylesheet" href="assets/theme.css?v=44" />
     <script src="https://cdn.tailwindcss.com"></script>
     <script id="tailwind-config">
         tailwind.config = {
@@ -553,8 +553,7 @@
                 <p class="section-label mb-2">System Dynamics &amp; Controls</p>
                 <h2 class="font-heading text-3xl md:text-4xl font-bold mb-4">Op-amp controllers, built and scoped.</h2>
                 <p class="text-dim text-lg leading-relaxed max-w-[640px] mb-8">P, I and D controllers and a summing amplifier I wired on a breadboard, then checked on the oscilloscope against a 1&nbsp;kHz input.</p>
-                <input type="checkbox" id="fold-controls" class="fold-toggle" aria-label="Show all items in this gallery">
-                <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-5 fold" data-show="3">
+                <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
                     <figure class="card" style="overflow:hidden;display:flex;flex-direction:column;margin:0">
                         <img src="assets/circuit-breadboard-2.jpg" alt="Op-amp P controller on a breadboard with two resistors and jumper wiring" width="1200" height="900" loading="lazy" style="display:block;width:100%;height:auto;aspect-ratio:4/3;object-fit:cover;object-position:center" />
                         <figcaption class="font-mono text-xs text-dim px-4 py-3" style="flex:1">P controller: an op-amp with two resistors setting the gain, wired with jumpers.</figcaption>
@@ -567,6 +566,10 @@
                         <img src="assets/circuit-breadboard-1.jpg" alt="Op-amp D controller on a breadboard: resistors and a capacitor, wired to a bench power supply" width="1200" height="900" loading="lazy" style="display:block;width:100%;height:auto;aspect-ratio:4/3;object-fit:cover;object-position:center" />
                         <figcaption class="font-mono text-xs text-dim px-4 py-3" style="flex:1">D controller: an op-amp differentiator with four resistors and a capacitor, powered from the bench supply.</figcaption>
                     </figure>
+                </div>
+                <details class="fold">
+                    <summary class="fold-btn"><span class="more">Show all 6 builds</span><span class="less">Show fewer</span></summary>
+                    <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-5 mt-5">
                     <figure class="card" style="overflow:hidden;display:flex;flex-direction:column;margin:0">
                         <img src="assets/circuit-scope-inverted.jpg" alt="Oscilloscope showing a 1 kHz input sine and an output sine shifted about 90 degrees ahead" width="1200" height="900" loading="lazy" style="display:block;width:100%;height:auto;aspect-ratio:4/3;object-fit:cover;object-position:center" />
                         <figcaption class="font-mono text-xs text-dim px-4 py-3" style="flex:1">I controller (integrator): the output leads the 1&nbsp;kHz input by about 90&deg; (4.2&nbsp;&rarr;&nbsp;4.0&nbsp;V p-p).</figcaption>
@@ -579,8 +582,8 @@
                         <img src="assets/circuit-scope-stepped.jpg" alt="Oscilloscope showing a 1 kHz input sine and the stepped output of a summing amplifier" width="1200" height="900" loading="lazy" style="display:block;width:100%;height:auto;aspect-ratio:4/3;object-fit:cover;object-position:center" />
                         <figcaption class="font-mono text-xs text-dim px-4 py-3" style="flex:1">Summing amplifier: the 1&nbsp;kHz sine summed with a second signal gives a stepped output (4.2&nbsp;&rarr;&nbsp;6.4&nbsp;V p-p).</figcaption>
                     </figure>
-                </div>
-                <label for="fold-controls" class="fold-btn"><span class="more">Show all 6 builds</span><span class="less">Show fewer</span></label>
+                    </div>
+                </details>
             </div>
         </section>
 
@@ -589,8 +592,7 @@
                 <p class="section-label mb-2">Fluid Mechanics Lab</p>
                 <h2 class="font-heading text-3xl md:text-4xl font-bold mb-4">Nine experiments, one term.</h2>
                 <p class="text-dim text-lg leading-relaxed max-w-[640px] mb-8">Group lab, ENGR&nbsp;356L, Fall 2026. Photos of the rigs we used, then each experiment's result and the reason behind it, taken from our lab reports. I wrote the data and calculations sections of all nine reports.</p>
-                <input type="checkbox" id="fold-fluids" class="fold-toggle" aria-label="Show all items in this gallery">
-                <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-5 fold" data-show="4">
+                <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
                     <figure class="card sm:col-span-2 lg:col-span-3" style="overflow:hidden;display:flex;flex-direction:column;margin:0;">
                         <img src="assets/fluid-lab-final-day.jpg" alt="Qutaiba in a lab coat with Mr. Sarmad in the AUIS fluid mechanics lab" width="1200" height="775" loading="lazy" style="display:block;width:100%;height:auto" />
                         <figcaption class="font-mono text-xs text-dim px-4 py-3" style="flex:1">Final fluid mechanics lab day, Fall 2026, with Mr. Sarmad.</figcaption>
@@ -607,6 +609,10 @@
                         <img src="assets/fluid-exp4-jet.jpg" alt="Water jet striking a target inside the clear impact cylinder" width="841" height="942" loading="lazy" style="display:block;width:100%;height:auto;aspect-ratio:4/3;object-fit:cover;object-position:center 40%" />
                         <figcaption class="font-mono text-xs text-dim px-4 py-3" style="flex:1">Experiment 4: the water jet striking the target inside the impact cylinder.</figcaption>
                     </figure>
+                </div>
+                <details class="fold">
+                    <summary class="fold-btn"><span class="more">Show all 9 experiments and rig photos</span><span class="less">Show fewer</span></summary>
+                    <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-5 mt-5">
                     <figure class="card" style="overflow:hidden;display:flex;flex-direction:column;margin:0">
                         <img src="assets/fluid-exp5-house-model.jpg" alt="House model with pressure tubing in the wind tunnel test section" width="462" height="309" loading="lazy" style="display:block;width:100%;height:auto;aspect-ratio:4/3;object-fit:cover;object-position:center" />
                         <figcaption class="font-mono text-xs text-dim px-4 py-3" style="flex:1">Experiment 5: the house model in the wind tunnel, each tap tubed to the manometer board.</figcaption>
@@ -655,22 +661,21 @@
                         <svg viewBox="0 0 400 300" role="img" aria-label="Bar chart: loss coefficient of 90 and 45 degree elbows, measured versus handbook values" style="display:block;width:100%;height:auto;background:var(--color-surface);border-bottom:1px solid var(--color-border)"><line x1="52" y1="250.0" x2="384" y2="250.0" style="stroke:var(--color-border);stroke-width:1"/><text x="46" y="253.5" text-anchor="end" style="fill:var(--color-muted);font:10px var(--font-mono)">0</text><line x1="52" y1="193.0" x2="384" y2="193.0" style="stroke:var(--color-border);stroke-width:1"/><text x="46" y="196.5" text-anchor="end" style="fill:var(--color-muted);font:10px var(--font-mono)">0.25</text><line x1="52" y1="136.0" x2="384" y2="136.0" style="stroke:var(--color-border);stroke-width:1"/><text x="46" y="139.5" text-anchor="end" style="fill:var(--color-muted);font:10px var(--font-mono)">0.5</text><line x1="52" y1="79.0" x2="384" y2="79.0" style="stroke:var(--color-border);stroke-width:1"/><text x="46" y="82.5" text-anchor="end" style="fill:var(--color-muted);font:10px var(--font-mono)">0.75</text><line x1="52" y1="22.0" x2="384" y2="22.0" style="stroke:var(--color-border);stroke-width:1"/><text x="46" y="25.5" text-anchor="end" style="fill:var(--color-muted);font:10px var(--font-mono)">1</text><text x="162.7" y="264" text-anchor="middle" style="fill:var(--color-muted);font:10px var(--font-mono)">90&deg;</text><text x="273.3" y="264" text-anchor="middle" style="fill:var(--color-muted);font:10px var(--font-mono)">45&deg;</text><line x1="52" y1="250" x2="384" y2="250" style="stroke:var(--color-muted);stroke-width:1"/><text x="218.0" y="292" text-anchor="middle" style="fill:var(--color-text-dim);font:11px var(--font-mono)">elbow</text><text x="12" y="136.0" text-anchor="middle" transform="rotate(-90 12 136.0)" style="fill:var(--color-text-dim);font:11px var(--font-mono)">loss coefficient K</text><rect x="122.5" y="183.7" width="36.0" height="66.3" rx="2" style="fill:var(--color-accent);opacity:1"/><text x="140.5" y="178.7" text-anchor="middle" style="fill:var(--color-text);font:10px var(--font-mono)">0.291</text><rect x="166.8" y="44.8" width="36.0" height="205.2" rx="2" style="fill:var(--color-text-dim);opacity:0.35"/><text x="184.8" y="39.8" text-anchor="middle" style="fill:var(--color-text);font:10px var(--font-mono)">0.9</text><rect x="233.2" y="201.0" width="36.0" height="49.0" rx="2" style="fill:var(--color-accent);opacity:1"/><text x="251.2" y="196.0" text-anchor="middle" style="fill:var(--color-text);font:10px var(--font-mono)">0.215</text><rect x="277.5" y="158.8" width="36.0" height="91.2" rx="2" style="fill:var(--color-text-dim);opacity:0.35"/><text x="295.5" y="153.8" text-anchor="middle" style="fill:var(--color-text);font:10px var(--font-mono)">0.4</text><line x1="60" y1="32" x2="76" y2="32" style="stroke:var(--color-accent);stroke-width:2"/><text x="81.0" y="35.5" text-anchor="start" style="fill:var(--color-text-dim);font:10px var(--font-mono)">measured</text><line x1="60" y1="47" x2="76" y2="47" style="stroke:var(--color-text-dim);stroke-width:2"/><text x="81.0" y="50.5" text-anchor="start" style="fill:var(--color-text-dim);font:10px var(--font-mono)">handbook</text></svg>
                         <div class="px-4 py-3" style="flex:1"><p class="font-mono text-xs" style="color:var(--color-accent-ink);margin:0 0 4px">Experiment 9</p><h3 class="font-heading text-base font-bold mb-2">Pressure drop in elbows</h3><p class="text-sm mb-2" style="color:var(--color-text)">The 90&deg; elbow lost more than the 45&deg; elbow (K 0.291 vs 0.215), as theory predicts.</p><p class="text-xs text-dim" style="margin:0">Both values sit well below handbook figures because of the same rig faults as the pipe test.</p></div>
                     </figure>
-                </div>
-                <label for="fold-fluids" class="fold-btn"><span class="more">Show all 9 experiments and rig photos</span><span class="less">Show fewer</span></label>
+                    </div>
+                </details>
             </div>
         <style>
-            /* Galleries open folded to their first row. The Show all control is a
-               label for a hidden checkbox, so it works with no script at all. */
-            .fold-toggle { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
-            .fold-toggle:not(:checked) + .fold[data-show="3"] > :nth-child(n+4),
-            .fold-toggle:not(:checked) + .fold[data-show="4"] > :nth-child(n+5) { display: none; }
-            .fold-btn { display: table; margin: 20px auto 0; padding: 10px 18px; border: 1px solid var(--color-border);
-                border-radius: 999px; color: var(--color-text); font-family: var(--font-mono); font-size: 13px;
-                cursor: pointer; user-select: none; -webkit-user-select: none; }
+            /* Galleries open folded to their first row. Show all is the <summary>
+               of a native <details>, so it needs no script. */
+            .fold > summary { list-style: none; }
+            .fold > summary::-webkit-details-marker { display: none; }
+            .fold-btn { display: block; width: fit-content; margin: 20px auto 0; padding: 10px 18px;
+                border: 1px solid var(--color-border); border-radius: 999px; color: var(--color-text);
+                font-family: var(--font-mono); font-size: 13px; cursor: pointer; user-select: none; -webkit-user-select: none; }
             .fold-btn:hover { border-color: var(--color-accent-ink); color: var(--color-accent-ink); }
-            .fold-toggle:focus-visible ~ .fold-btn { outline: 2px solid var(--color-accent-ink); outline-offset: 2px; }
-            .fold-toggle:checked ~ .fold-btn .more,
-            .fold-toggle:not(:checked) ~ .fold-btn .less { display: none; }
+            .fold-btn:focus-visible { outline: 2px solid var(--color-accent-ink); outline-offset: 2px; }
+            .fold[open] .fold-btn .more,
+            .fold:not([open]) .fold-btn .less { display: none; }
         </style>
         </section>
 
