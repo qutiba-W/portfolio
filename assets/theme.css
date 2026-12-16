@@ -1263,3 +1263,119 @@ html, body { overflow-x: clip; }
     /* Show all / Show fewer: at least 44px tall to tap. */
     .fold > .fold-btn { padding-top: 0.8rem; padding-bottom: 0.8rem; }
 }
+
+/* ======================================================================
+   Phone design (under 768px)
+   A shorter page for phones: the drawings that filled whole screens are
+   left out, long lists become sideways-swipe strips, project cards become
+   one-line rows, and project pages open as a list of topics. Laptops and
+   iPads keep the full page. phone.js adds .is-phone, the .rail strips and
+   the .acc sections.
+   ====================================================================== */
+@media (max-width: 767px) {
+    main > section.py-16 { padding-top: 2.25rem; padding-bottom: 2.25rem; }
+
+    /* Hero: the headline, one line on what he does, the two buttons. */
+    .hero-scene, .hero-cue { display: none !important; }
+    .hero { padding-bottom: 1rem; }
+    .hero h1 { margin-bottom: .75rem; }
+    .hero .hero-role { margin-bottom: .75rem; }
+    .hero p.text-lg { font-size: 1rem; margin-bottom: 1.25rem; }
+    .hero .mb-8 { margin-bottom: 0; }
+
+    /* About: the line and the education row; the four snapshot facts as a
+       2 x 2 grid of tiles. The certificate list stays on the full site. */
+    #about .split-copy dl > .spec-row:nth-of-type(2) { display: none; }
+    #about .split-copy p.text-lg { margin-bottom: 1rem; }
+    .split-slot { padding-bottom: 0; }
+    .snapshot { padding: 1rem; }
+    .snapshot > p { margin-bottom: .6rem; }
+    .snapshot dl { display: grid; grid-template-columns: 1fr 1fr; gap: .9rem 1rem; }
+    .snapshot .spec-row { flex-direction: column; gap: .15rem; padding: 0; border: 0; }
+    .snapshot .spec-row dd { text-align: left; }
+
+    /* Experience: no drawings, no intro, each job in two lines. */
+    #experience .exp-art { display: none !important; }
+    #experience p.text-lg { display: none; }
+    #experience .spec-row dd {
+        display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden;
+    }
+
+    /* Gallery intros: two lines. */
+    #controls p.text-lg, #fluids p.text-lg {
+        display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden;
+        margin-bottom: 1rem;
+    }
+
+    /* Sideways-swipe strips: one card and the edge of the next on screen. */
+    .rail {
+        display: flex !important;
+        gap: .75rem !important;
+        overflow-x: auto;
+        scroll-snap-type: x mandatory;
+        overscroll-behavior-x: contain;
+        margin: 0 -1rem;
+        padding: 0 1rem .25rem;
+        scroll-padding: 0 1rem;
+        scrollbar-width: none;
+    }
+    .rail::-webkit-scrollbar { display: none; }
+    .rail > * { flex: 0 0 82%; min-width: 0; scroll-snap-align: start; }
+    .rail figcaption {
+        display: -webkit-box !important; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden;
+    }
+    .rail figure > div p:not(:first-child) {
+        display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden;
+    }
+    .rail-hint {
+        margin-top: .6rem;
+        font-family: var(--font-mono);
+        font-size: .75rem;
+        color: var(--color-text-dim);
+    }
+    #fluids .rail > figure > img { aspect-ratio: 16 / 10 !important; object-fit: cover; }
+
+    /* Projects: one row each, photo on the left, title and link on the right. */
+    #projects p.mb-10 { display: none; }
+    #projects .mb-3 { margin-bottom: 1rem; }
+    #project-grid { gap: .75rem; }
+    .pcard { flex-direction: row !important; align-items: stretch; }
+    .pcard .pcard-media { flex: 0 0 96px; aspect-ratio: auto; border-bottom: 0; border-right: 1px solid var(--color-border); }
+    .pcard .pcard-media.is-figure { display: none; }
+    .pcard > .p-5 { padding: .8rem .9rem; gap: .3rem; }
+    .pcard h3 { font-size: 1rem; }
+    .pcard p.text-sm, .pcard p:has(> .tag) { display: none; }
+
+    /* Skills: the drawing goes; the four groups swipe sideways. */
+    #skills .pose-bench { display: none; }
+    #skills .mb-10 { margin-bottom: 1rem; }
+    #skills .card { padding: 1rem 1.1rem; }
+    #skills .card p { line-height: 1.7; font-size: .9375rem; }
+
+    /* Contact: buttons and the email, no drawing. */
+    #contact .pose-wave { display: none; }
+    #contact p.text-lg { font-size: 1rem; }
+    #contact .mb-8 { margin-bottom: 1.25rem; }
+
+    /* Project pages: each section is a row you tap to open. */
+    .is-phone main.py-14 { padding-top: 1.25rem; padding-bottom: 2rem; }
+    .is-phone main > nav.mb-10 { margin-bottom: 1rem; }
+    .is-phone main > div.mb-12 { margin-bottom: 1.5rem; }
+    .is-phone main > div.mb-12 p.text-lg { font-size: 1rem; }
+    article.space-y-12 > * + * { margin-top: 0 !important; }
+    section.acc { border-top: 1px solid var(--color-border); }
+    section.acc:last-child { border-bottom: 1px solid var(--color-border); }
+    section.acc > h2 {
+        display: flex; align-items: center; justify-content: space-between;
+        min-height: 52px; margin: 0 !important; cursor: pointer;
+        -webkit-tap-highlight-color: transparent;
+    }
+    section.acc > h2::after {
+        content: ""; flex: none; width: 8px; height: 8px; margin-right: 4px;
+        border-right: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor;
+        transform: rotate(-135deg) translate(-2px, -2px); transition: transform .15s;
+    }
+    section.acc.acc-shut > h2::after { transform: rotate(45deg) translate(-2px, -2px); }
+    section.acc:not(.acc-shut) { padding-bottom: 1.5rem; }
+    section.acc.acc-shut > :not(h2) { display: none !important; }
+}
