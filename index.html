@@ -25,7 +25,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Open+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
-    <link rel="stylesheet" href="assets/theme.css?v=42" />
+    <link rel="stylesheet" href="assets/theme.css?v=43" />
     <script src="https://cdn.tailwindcss.com"></script>
     <script id="tailwind-config">
         tailwind.config = {
@@ -553,6 +553,7 @@
                 <p class="section-label mb-2">System Dynamics &amp; Controls</p>
                 <h2 class="font-heading text-3xl md:text-4xl font-bold mb-4">Op-amp controllers, built and scoped.</h2>
                 <p class="text-dim text-lg leading-relaxed max-w-[640px] mb-8">P, I and D controllers and a summing amplifier I wired on a breadboard, then checked on the oscilloscope against a 1&nbsp;kHz input.</p>
+                <input type="checkbox" id="fold-controls" class="fold-toggle" aria-label="Show all items in this gallery">
                 <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-5 fold" data-show="3">
                     <figure class="card" style="overflow:hidden;display:flex;flex-direction:column;margin:0">
                         <img src="assets/circuit-breadboard-2.jpg" alt="Op-amp P controller on a breadboard with two resistors and jumper wiring" width="1200" height="900" loading="lazy" style="display:block;width:100%;height:auto;aspect-ratio:4/3;object-fit:cover;object-position:center" />
@@ -579,7 +580,7 @@
                         <figcaption class="font-mono text-xs text-dim px-4 py-3" style="flex:1">Summing amplifier: the 1&nbsp;kHz sine summed with a second signal gives a stepped output (4.2&nbsp;&rarr;&nbsp;6.4&nbsp;V p-p).</figcaption>
                     </figure>
                 </div>
-                <button type="button" class="fold-btn" hidden aria-expanded="false" data-more="Show all 6 builds" data-less="Show fewer">Show all 6 builds</button>
+                <label for="fold-controls" class="fold-btn"><span class="more">Show all 6 builds</span><span class="less">Show fewer</span></label>
             </div>
         </section>
 
@@ -588,6 +589,7 @@
                 <p class="section-label mb-2">Fluid Mechanics Lab</p>
                 <h2 class="font-heading text-3xl md:text-4xl font-bold mb-4">Nine experiments, one term.</h2>
                 <p class="text-dim text-lg leading-relaxed max-w-[640px] mb-8">Group lab, ENGR&nbsp;356L, Fall 2026. Photos of the rigs we used, then each experiment's result and the reason behind it, taken from our lab reports. I wrote the data and calculations sections of all nine reports.</p>
+                <input type="checkbox" id="fold-fluids" class="fold-toggle" aria-label="Show all items in this gallery">
                 <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-5 fold" data-show="4">
                     <figure class="card sm:col-span-2 lg:col-span-3" style="overflow:hidden;display:flex;flex-direction:column;margin:0;">
                         <img src="assets/fluid-lab-final-day.jpg" alt="Qutaiba in a lab coat with Mr. Sarmad in the AUIS fluid mechanics lab" width="1200" height="775" loading="lazy" style="display:block;width:100%;height:auto" />
@@ -654,32 +656,22 @@
                         <div class="px-4 py-3" style="flex:1"><p class="font-mono text-xs" style="color:var(--color-accent-ink);margin:0 0 4px">Experiment 9</p><h3 class="font-heading text-base font-bold mb-2">Pressure drop in elbows</h3><p class="text-sm mb-2" style="color:var(--color-text)">The 90&deg; elbow lost more than the 45&deg; elbow (K 0.291 vs 0.215), as theory predicts.</p><p class="text-xs text-dim" style="margin:0">Both values sit well below handbook figures because of the same rig faults as the pipe test.</p></div>
                     </figure>
                 </div>
-                <button type="button" class="fold-btn" hidden aria-expanded="false" data-more="Show all 9 experiments and rig photos" data-less="Show fewer">Show all 9 experiments and rig photos</button>
+                <label for="fold-fluids" class="fold-btn"><span class="more">Show all 9 experiments and rig photos</span><span class="less">Show fewer</span></label>
             </div>
         <style>
-            .fold.is-folded[data-show="3"] > :nth-child(n+4),
-            .fold.is-folded[data-show="4"] > :nth-child(n+5) { display: none; }
-            .fold-btn { display: block; margin: 20px auto 0; padding: 10px 18px; border: 1px solid var(--color-border);
-                border-radius: 999px; background: transparent; color: var(--color-text); font-family: var(--font-mono);
-                font-size: 13px; cursor: pointer; }
+            /* Galleries open folded to their first row. The Show all control is a
+               label for a hidden checkbox, so it works with no script at all. */
+            .fold-toggle { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+            .fold-toggle:not(:checked) + .fold[data-show="3"] > :nth-child(n+4),
+            .fold-toggle:not(:checked) + .fold[data-show="4"] > :nth-child(n+5) { display: none; }
+            .fold-btn { display: table; margin: 20px auto 0; padding: 10px 18px; border: 1px solid var(--color-border);
+                border-radius: 999px; color: var(--color-text); font-family: var(--font-mono); font-size: 13px;
+                cursor: pointer; user-select: none; -webkit-user-select: none; }
             .fold-btn:hover { border-color: var(--color-accent-ink); color: var(--color-accent-ink); }
-            .fold-btn[hidden] { display: none; }
+            .fold-toggle:focus-visible ~ .fold-btn { outline: 2px solid var(--color-accent-ink); outline-offset: 2px; }
+            .fold-toggle:checked ~ .fold-btn .more,
+            .fold-toggle:not(:checked) ~ .fold-btn .less { display: none; }
         </style>
-        <script>
-            // Galleries open folded to their first row. Without JS everything shows.
-            document.querySelectorAll('.fold').forEach(function (g) {
-                var b = g.nextElementSibling;
-                if (!b || !b.classList.contains('fold-btn')) return;
-                g.classList.add('is-folded');
-                b.hidden = false;
-                b.addEventListener('click', function () {
-                    var open = g.classList.toggle('is-folded') === false;
-                    b.setAttribute('aria-expanded', String(open));
-                    b.textContent = open ? b.dataset.less : b.dataset.more;
-                    if (!open) g.closest('section').scrollIntoView({ block: 'start' });
-                });
-            });
-        </script>
         </section>
 
         <!-- Projects -->
