@@ -25,7 +25,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Open+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
-    <link rel="stylesheet" href="assets/theme.css?v=44" />
+    <link rel="stylesheet" href="assets/theme.css?v=45" />
     <script src="https://cdn.tailwindcss.com"></script>
     <script id="tailwind-config">
         tailwind.config = {
@@ -75,6 +75,16 @@
                         class="btn btn-secondary !py-2 !px-4 text-sm">Download CV</a>
                 </div>
             </div>
+            <!-- Phones: the five section links as a row under the name. The row
+                 above has no room for them below 768px, and there was no
+                 phone menu at all before this. -->
+            <nav class="mnav" aria-label="Sections">
+                <a href="#about">About</a>
+                <a href="#experience">Experience</a>
+                <a href="#projects">Projects</a>
+                <a href="#skills">Skills</a>
+                <a href="#contact">Contact</a>
+            </nav>
         </div>
     </header>
 

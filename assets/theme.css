@@ -1124,3 +1124,90 @@ section[id] {
     .workshop .ws-iron  { opacity: 0.90; }
     .workshop .ws-smoke { opacity: 0; transform: none; }
 }
+
+/* ======================================================================
+   Phone layout
+   Checked at 375-430px. Nothing here changes a colour or the desktop
+   layout; it only re-flows what did not fit a phone.
+   ====================================================================== */
+
+/* A grid item is never narrower than its widest content by default, so one
+   long equation on the gear-drive page pushed the whole text column past the
+   right edge of the screen and cut every line off. Letting grid items shrink
+   keeps the column on screen; the wide part scrolls inside its own box. */
+.grid > * { min-width: 0; }
+
+/* Safety net: nothing on any page can make the page itself scroll sideways.
+   `clip`, not `hidden`, so the sticky header still sticks. */
+html, body { overflow-x: clip; }
+
+/* Section links for phones, in a row under the name. */
+.mnav {
+    display: flex;
+    gap: 1.25rem;
+    margin: 0 -1rem;
+    padding: 0 1rem;
+    border-top: 1px solid var(--color-border);
+    overflow-x: auto;
+    scrollbar-width: none;
+}
+.mnav::-webkit-scrollbar { display: none; }
+.mnav a {
+    flex: none;
+    display: flex;
+    align-items: center;
+    min-height: 44px;              /* a finger-sized target */
+    font-size: 0.875rem;
+    color: var(--color-text-dim);
+    white-space: nowrap;
+}
+.mnav a:hover, .mnav a:focus-visible { color: var(--color-accent-ink); }
+
+@media (min-width: 768px) {
+    .mnav { display: none; }
+}
+
+@media (max-width: 767px) {
+    /* The header is taller with the link row, so anchors land lower. */
+    section[id] { scroll-margin-top: 7.25rem; }
+
+    /* One 16px side margin everywhere, the same as the header. Before, the
+       hero and About sat at 24px and every section after them at 16px, so
+       the left edge jumped. */
+    .hero { padding: 2rem 1rem 1.5rem; }
+    .hero-copy { gap: 1.75rem; }
+    .split-copy { padding: 2.25rem 1rem 1.5rem; }
+    .split-slot { padding: 0 1rem 1.5rem; justify-content: flex-start; }
+    main > section.py-16 { padding-top: 2.75rem; padding-bottom: 2.75rem; }
+
+    /* The bench scene filled a whole screen before About. */
+    .hero-scene { max-width: 260px; }
+
+    /* Label above value, both left-aligned. Right-aligned paragraphs beside
+       a label were hard to read at this width. The snapshot card keeps its
+       two columns: its values are a few words each. */
+    .split-copy .spec-row,
+    #experience .spec-row { flex-direction: column; gap: 0.2rem; }
+    .split-copy .spec-row dd,
+    #experience .spec-row dd { text-align: left; }
+    .snapshot { max-width: none; }
+
+    /* The lamp and the tire side by side instead of one screen each. The
+       lamp is 160px wide at this size, so each source pixel is still one
+       whole pixel. */
+    .exp-art {
+        flex-direction: row;
+        align-items: flex-end;
+        max-width: 100%;
+        gap: 1rem;
+    }
+    .exp-art > * { flex: 1 1 0; min-width: 0; }
+
+    /* Gallery captions and lab-result notes were 12px. */
+    #controls figcaption,
+    #fluids figcaption,
+    #fluids .text-xs { font-size: 0.8125rem; }
+
+    /* Show all / Show fewer: at least 44px tall to tap. */
+    .fold > .fold-btn { padding-top: 0.8rem; padding-bottom: 0.8rem; }
+}
