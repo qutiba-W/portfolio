@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Brayton Cycle Lessons</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  /* projector deck: dark test-cell stage so the temperature colours glow; huge type, one idea per slide */
+  --bg:#0f141b;
+  --panel:#161e29;
+  --line:#2b3746;
+  --ink:#eef3f8;
+  --muted:#9fb0c2;
+  --accent:#78b4ea;
+  --good:#5fd0a6;
+  --warn:#f4bd4f;
+  --bad:#f0705f;
+  --f-body:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-num:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:20px/1.45 var(--f-body);overflow:hidden}
+.deck{display:grid;grid-template-rows:auto minmax(0,1fr) auto;height:100%}
+header{padding:22px 34px 10px;display:flex;gap:24px;align-items:flex-end;justify-content:space-between}
+.kicker{font:600 14px var(--f-num);letter-spacing:.06em;color:var(--accent);text-transform:uppercase}
+h1{font-size:40px;line-height:1.1;margin:4px 0 0;font-weight:700;text-wrap:balance}
+.sub{color:var(--muted);font-size:20px;margin-top:6px;max-width:60ch}
+.tabs{display:flex;gap:8px;flex-wrap:wrap}
+.tabs button{font-size:16px;padding:7px 14px}
+main{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:0;min-height:0;padding:0 24px}
+main.full{grid-template-columns:1fr}
+#view{position:relative;min-height:0;border-radius:14px;overflow:hidden;background:#0b1016;border:1px solid var(--line)}
+#view canvas{display:block}
+.side{display:flex;flex-direction:column;gap:14px;padding:0 0 0 22px;min-height:0;overflow:auto}
+.box{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 18px}
+.box h3{margin:0 0 6px;font-size:15px;color:var(--muted);font-weight:600;letter-spacing:.02em}
+#ts,#chart,#chain{width:100%;display:block}
+#ts{height:min(290px,30vh)}#chart{height:min(300px,34vh)}#chain{height:min(200px,22vh)}
+.f{font-family:"Cambria Math","STIX Two Math","Times New Roman",serif;font-size:28px;text-align:center;line-height:1.35;padding:2px 0}
+.frac{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;margin:0 3px}
+.frac>span:first-child{border-bottom:2px solid currentColor;padding:0 4px}
+.frac>span:last-child{padding:0 4px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.kpi{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 14px}
+.kpi span{display:block;font-size:14px;color:var(--muted)}
+.kpi strong{font:600 32px var(--f-num);font-variant-numeric:tabular-nums}
+.kpi em{display:block;font:15px var(--f-num);color:var(--muted);font-style:normal}
+.up{color:var(--good)}.down{color:var(--bad)}
+.pts{margin:0;padding:0;list-style:none;display:grid;gap:8px}
+.pts li{display:flex;gap:12px;align-items:baseline;font-size:21px}
+.pts li b.n{font:600 16px var(--f-num);color:#0f141b;background:var(--accent);border-radius:12px;padding:1px 9px;flex:none}
+.ctl{display:grid;grid-template-columns:1fr auto;gap:0 10px;margin:2px 0 6px}
+.ctl label{font-size:18px}
+.ctl output{font:600 20px var(--f-num)}
+.ctl input{grid-column:1/-1;width:100%;accent-color:var(--accent);height:26px}
+table.cmp{width:100%;border-collapse:collapse;font-size:19px}
+table.cmp td,table.cmp th{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left}
+table.cmp th{color:var(--accent);font-size:17px}
+.alert{border:1px solid var(--bad);background:rgba(240,112,95,.15);color:#ffd0c9;border-radius:10px;padding:10px 14px;font-size:18px}
+.quiz button{display:block;width:100%;text-align:left;margin-top:4px;font-size:16px;padding:5px 12px;background:var(--bg)}
+.quiz button.right{border-color:var(--good);background:rgba(95,208,166,.18)}
+.quiz button.wrong{border-color:var(--bad);background:rgba(240,112,95,.14)}
+.flow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:18px}
+.flow span{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:6px 10px}
+.flow i{color:var(--muted);font-style:normal}
+footer{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:12px 34px 16px}
+.dots{display:flex;gap:8px}
+.dots button{width:14px;height:14px;padding:0;border-radius:50%;background:var(--line);border:0}
+.dots button.cur{background:var(--accent);width:34px;border-radius:7px}
+button{font:500 17px var(--f-body);color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:8px 16px;cursor:pointer}
+button:hover{border-color:var(--accent)}
+button.on{background:var(--accent);color:#0f141b;border-color:var(--accent)}
+button:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.fbtns{display:flex;gap:8px;align-items:center}
+.count{font:500 16px var(--f-num);color:var(--muted)}
+.tag{position:absolute;transform:translate(-50%,-50%);font:600 15px var(--f-num);padding:2px 9px;border-radius:12px;background:rgba(11,16,22,.88);border:1px solid var(--line);white-space:nowrap;pointer-events:none}
+.ctag{position:absolute;transform:translate(-50%,-50%);font:600 17px var(--f-body);color:var(--accent);white-space:nowrap;pointer-events:none;text-shadow:0 1px 4px #000}
+.ctag.hot{color:var(--warn)}
+#nowBar{position:absolute;left:16px;top:14px;right:16px;display:flex;gap:12px;align-items:center;flex-wrap:wrap;pointer-events:none}
+#nowBar .pill{font:600 17px var(--f-body);background:var(--warn);color:#0f141b;border-radius:14px;padding:4px 14px}
+#parcelTag{position:absolute;transform:translate(-50%,90%);font:600 16px var(--f-num);padding:4px 10px;border-radius:8px;background:rgba(11,16,22,.92);border:1px solid var(--accent);white-space:nowrap;pointer-events:none}
+.vctl{position:absolute;right:14px;bottom:14px;display:flex;gap:8px}
+.vctl button{font-size:15px;padding:6px 12px;background:rgba(22,30,41,.9)}
+.legend{position:absolute;left:16px;bottom:14px;font-size:13px;color:var(--muted);background:rgba(11,16,22,.85);border:1px solid var(--line);border-radius:8px;padding:6px 10px}
+.legend .bar{width:180px;height:9px;border-radius:5px;margin:4px 0 2px}
+.legend .ticks{display:flex;justify-content:space-between;font-family:var(--f-num)}
+.title-card{position:absolute;inset:auto 0 0 0;padding:28px 34px;background:linear-gradient(0deg,rgba(11,16,22,.95),rgba(11,16,22,0))}
+.title-card .who{font-size:22px}
+.title-card .meta{color:var(--muted);font-size:18px}
+@media (max-width:1000px){main{grid-template-columns:1fr;overflow:auto}.side{padding:14px 0 0}#view{height:52vh}body{overflow:auto}.deck{height:auto}h1{font-size:30px}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="deck">
+  <header>
+    <div>
+      <div class="kicker" id="kicker"></div>
+      <h1 id="h1"></h1>
+      <div class="sub" id="sub"></div>
+    </div>
+    <div class="tabs" id="tabs"></div>
+  </header>
+
+  <main id="main">
+    <div id="view" aria-label="3D gas turbine">
+      <div id="nowBar"><span class="pill" id="nowPill"></span></div>
+      <div id="parcelTag"></div>
+      <div class="legend" aria-hidden="true">Air temperature<div class="bar" id="lbar"></div><div class="ticks"><span>300 K</span><span>900 K</span><span>1500 K</span></div></div>
+      <div class="vctl"><button id="play">Pause</button><button id="reset">Reset view</button></div>
+      <div class="title-card" id="titleCard">
+        <div class="who">Presented by <b>Qutaiba Wisam Ghaleb</b></div>
+        <div class="meta">ENGR 453 Application of Thermodynamics · Dr. Kifah Jawadi · Fall 2026</div>
+      </div>
+    </div>
+    <div class="side" id="side"></div>
+  </main>
+
+  <footer>
+    <div class="dots" id="dots"></div>
+    <div class="fbtns">
+      <span class="count" id="count"></span>
+      <button id="fs">Full screen</button>
+      <button id="prev">◂ Back</button>
+      <button id="next" class="on">Next ▸</button>
+    </div>
+  </footer>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+(function(){
+"use strict";
+const $=id=>document.getElementById(id);
+const cp=1.005,R=0.287,g=1.4,E=(g-1)/g,T1=300,p1=100;
+const P={rp:10,Tmax:1300,ec:0.85,et:0.88,eps:0.75,c_c:0.85,c_t:0.85,c_r:0.85,c_ch:0.67};
+
+/* ===== thermodynamics ===== */
+function comp(Tin,pr,eta){const Ts=Tin*Math.pow(pr,E);return {Ts,Ta:Tin+(Ts-Tin)/eta};}
+function turb(Tin,pr,eta){const Ts=Tin/Math.pow(pr,E);return {Ts,Ta:Tin-eta*(Tin-Ts)};}
+const sOf=(T,p)=>cp*Math.log(T/T1)-R*Math.log(p/p1);
+const st=(n,T,p)=>({n,T,p,s:sOf(T,p)});
+function solve(cfg,actual){
+  const rp=P.rp,Tm=P.Tmax,ec=actual?P.ec:1,et=actual?P.et:1,p2=p1*rp,px=p1*Math.sqrt(rp),pr=actual?"′":"";
+  let S=[],Q=[],X={};
+  if(cfg==="basic"){const c=comp(T1,rp,ec),t=turb(Tm,rp,et);
+    S=[st("1",T1,p1),st("2"+pr,c.Ta,p2),st("3",Tm,p2),st("4"+pr,t.Ta,p1)];
+    Q=[{a:0,b:1,k:"comp",c:"Compressor"},{a:1,b:2,k:"heat",c:"Combustion chamber"},{a:2,b:3,k:"turb",c:"Turbine"},{a:3,b:0,k:"rej",c:"Exhaust"}];
+    const ci=comp(T1,rp,1),ti=turb(Tm,rp,1);
+    X={wc:cp*(c.Ta-T1),wt:cp*(Tm-t.Ta),qin:cp*(Tm-c.Ta),ideal2:st("2",ci.Ta,p2),ideal4:st("4",ti.Ta,p1),wni:cp*(Tm-ti.Ta)-cp*(ci.Ta-T1),qini:cp*(Tm-ci.Ta)};}
+  if(cfg==="intercool"){const c1=comp(T1,Math.sqrt(rp),ec),c2=comp(T1,Math.sqrt(rp),ec),t=turb(Tm,rp,et),cs=comp(T1,rp,ec);
+    S=[st("1",T1,p1),st("2"+pr,c1.Ta,px),st("3",T1,px),st("4"+pr,c2.Ta,p2),st("5",Tm,p2),st("6"+pr,t.Ta,p1)];
+    Q=[{a:0,b:1,k:"comp",c:"LP compressor"},{a:1,b:2,k:"cool",c:"Intercooler"},{a:2,b:3,k:"comp",c:"HP compressor"},{a:3,b:4,k:"heat",c:"Combustion chamber"},{a:4,b:5,k:"turb",c:"Turbine"},{a:5,b:0,k:"rej",c:"Exhaust"}];
+    X={wc:cp*(c1.Ta-T1)+cp*(c2.Ta-T1),wt:cp*(Tm-t.Ta),qin:cp*(Tm-c2.Ta),w:{wc:cp*(cs.Ta-T1),qin:cp*(Tm-cs.Ta),wt:cp*(Tm-t.Ta)},L:st("L"+pr,cs.Ta,p2),Lfrom:0};}
+  if(cfg==="reheat"){const c=comp(T1,rp,ec),t1=turb(Tm,Math.sqrt(rp),et),t2=turb(Tm,Math.sqrt(rp),et),ts=turb(Tm,rp,et);
+    S=[st("1",T1,p1),st("2"+pr,c.Ta,p2),st("3",Tm,p2),st("4"+pr,t1.Ta,px),st("5",Tm,px),st("6"+pr,t2.Ta,p1)];
+    Q=[{a:0,b:1,k:"comp",c:"Compressor"},{a:1,b:2,k:"heat",c:"Combustion chamber 1"},{a:2,b:3,k:"turb",c:"HP turbine"},{a:3,b:4,k:"heat",c:"Reheater"},{a:4,b:5,k:"turb",c:"LP turbine"},{a:5,b:0,k:"rej",c:"Exhaust"}];
+    X={wc:cp*(c.Ta-T1),wt:cp*(Tm-t1.Ta)+cp*(Tm-t2.Ta),qin:cp*(Tm-c.Ta)+cp*(Tm-t1.Ta),w:{wc:cp*(c.Ta-T1),wt:cp*(Tm-ts.Ta),qin:cp*(Tm-c.Ta)},L:st("L"+pr,ts.Ta,p1),Lfrom:2};}
+  if(cfg==="regen"){const c=comp(T1,rp,ec),t=turb(Tm,rp,et);const T3=c.Ta+P.eps*Math.max(0,t.Ta-c.Ta),T6=t.Ta-(T3-c.Ta);
+    S=[st("1",T1,p1),st("2"+pr,c.Ta,p2),st("3",T3,p2),st("4",Tm,p2),st("5"+pr,t.Ta,p1),st("6",T6,p1)];
+    Q=[{a:0,b:1,k:"comp",c:"Compressor"},{a:1,b:2,k:"regen",c:"Heat exchanger"},{a:2,b:3,k:"heat",c:"Combustion chamber"},{a:3,b:4,k:"turb",c:"Turbine"},{a:4,b:5,k:"regenH",c:"Heat exchanger"},{a:5,b:0,k:"rej",c:"Exhaust"}];
+    X={wc:cp*(c.Ta-T1),wt:cp*(Tm-t.Ta),qin:cp*(Tm-T3),w:{wc:cp*(c.Ta-T1),wt:cp*(Tm-t.Ta),qin:cp*(Tm-c.Ta)},works:t.Ta>c.Ta};}
+  if(cfg==="all"){const c1=comp(T1,Math.sqrt(rp),ec),c2=comp(T1,Math.sqrt(rp),ec),t1=turb(Tm,Math.sqrt(rp),et),t2=turb(Tm,Math.sqrt(rp),et);
+    const T5=c2.Ta+P.eps*Math.max(0,t2.Ta-c2.Ta),T10=t2.Ta-(T5-c2.Ta);
+    S=[st("1",T1,p1),st("2"+pr,c1.Ta,px),st("3",T1,px),st("4"+pr,c2.Ta,p2),st("5",T5,p2),st("6",Tm,p2),st("7"+pr,t1.Ta,px),st("8",Tm,px),st("9"+pr,t2.Ta,p1),st("10",T10,p1)];
+    Q=[{a:0,b:1,k:"comp",c:"LP compressor"},{a:1,b:2,k:"cool",c:"Intercooler"},{a:2,b:3,k:"comp",c:"HP compressor"},{a:3,b:4,k:"regen",c:"Heat exchanger"},{a:4,b:5,k:"heat",c:"Combustion chamber"},{a:5,b:6,k:"turb",c:"HP turbine"},{a:6,b:7,k:"heat",c:"Reheater"},{a:7,b:8,k:"turb",c:"LP turbine"},{a:8,b:9,k:"regenH",c:"Heat exchanger"},{a:9,b:0,k:"rej",c:"Cooler"}];
+    const b=comp(T1,rp,ec),bt=turb(Tm,rp,et);
+    X={wc:cp*(c1.Ta-T1)+cp*(c2.Ta-T1),wt:cp*(Tm-t1.Ta)+cp*(Tm-t2.Ta),qin:cp*(Tm-T5)+cp*(Tm-t1.Ta),Q1:cp*(Tm-T5),Q2:cp*(Tm-t1.Ta),Q3:cp*(c1.Ta-T1),Q4:cp*(T10-T1),
+       w:{wc:cp*(b.Ta-T1),wt:cp*(Tm-bt.Ta),qin:cp*(Tm-b.Ta)}};}
+  X.wn=X.wt-X.wc;X.eta=X.wn/X.qin;X.bw=X.wc/X.wt;
+  if(X.w){X.w.wn=X.w.wt-X.w.wc;X.w.eta=X.w.wn/X.w.qin;}
+  return {S,Q,X,cfg,actual};
+}
+
+/* ===== colour ===== */
+const stops=[[250,[0.23,0.45,0.95]],[450,[0.20,0.75,0.85]],[750,[0.95,0.82,0.30]],[1050,[0.96,0.50,0.18]],[1350,[0.90,0.20,0.15]],[1700,[1.0,0.92,0.85]]];
+function tcol(T){if(T<=stops[0][0])return stops[0][1];for(let i=1;i<stops.length;i++){if(T<=stops[i][0]){const a=stops[i-1],b=stops[i],f=(T-a[0])/(b[0]-a[0]);return [0,1,2].map(j=>a[1][j]+(b[1][j]-a[1][j])*f);}}return stops[stops.length-1][1];}
+const css=c=>`rgb(${c.map(v=>Math.round(v*255)).join(",")})`;
+$("lbar").style.background="linear-gradient(90deg,"+[250,450,750,1050,1350,1700].map(t=>css(tcol(t))).join(",")+")";
+
+/* ===== 3D ===== */
+const view=$("view");
+const renderer=new THREE.WebGLRenderer({antialias:true});
+renderer.setPixelRatio(Math.min(2,window.devicePixelRatio||1));renderer.setClearColor(0x0b1016);view.prepend(renderer.domElement);
+const scene=new THREE.Scene();
+const camera=new THREE.PerspectiveCamera(38,1,0.1,100);
+const HOME=new THREE.Vector3(0,4,13);camera.position.copy(HOME);
+const controls=new THREE.OrbitControls(camera,renderer.domElement);controls.enableDamping=true;controls.target.set(0,0.6,0);controls.minDistance=5;controls.maxDistance=28;
+scene.add(new THREE.HemisphereLight(0xc6d8ee,0x1a1f26,0.9));const dl=new THREE.DirectionalLight(0xffffff,0.6);dl.position.set(3,8,6);scene.add(dl);
+let world=new THREE.Group();scene.add(world);
+let path=null,comps=[],tags=[],ctags=[],flames=[],shaft=null;
+const mat=(c,o)=>new THREE.MeshStandardMaterial(Object.assign({color:c,metalness:0.5,roughness:0.45},o||{}));
+function frustum(x0,x1,r0,r1,color){const m=new THREE.Mesh(new THREE.CylinderGeometry(r1,r0,x1-x0,40,1,true),mat(color,{side:THREE.DoubleSide,transparent:true,opacity:0.55}));m.rotation.z=-Math.PI/2;m.position.x=(x0+x1)/2;return m;}
+function bladeRing(x,r0,r1,n,color){const gq=new THREE.Group();for(let i=0;i<n;i++){const b=new THREE.Mesh(new THREE.BoxGeometry(0.05,r1-r0,0.2),mat(color,{metalness:0.7}));b.position.y=(r0+r1)/2;b.rotation.y=0.5;const h=new THREE.Group();h.add(b);h.rotation.x=i/n*Math.PI*2;gq.add(h);}gq.position.x=x;gq.userData.spin=1;return gq;}
+function mk(cls,txt){const el=document.createElement("div");el.className=cls;el.textContent=txt;view.appendChild(el);return el;}
+function addComp(type,x0,x1,y,label){
+  const G=new THREE.Group();G.position.y=y;const meshes=[];
+  if(type==="comp"){const m=frustum(x0,x1,1.0,0.6,0x6d8fb3);G.add(m);meshes.push(m);for(let i=0;i<3;i++){const x=x0+(i+0.5)*(x1-x0)/3;G.add(bladeRing(x,0.18,1.0-0.4*(i+0.5)/3-0.05,14,0xb9c6d3));}}
+  if(type==="turb"){const m=frustum(x0,x1,0.65,1.05,0xb38a5c);G.add(m);meshes.push(m);for(let i=0;i<3;i++){const x=x0+(i+0.5)*(x1-x0)/3;G.add(bladeRing(x,0.18,0.65+0.4*(i+0.5)/3-0.05,14,0xd1b48a));}}
+  if(type==="heat"){const m=new THREE.Mesh(new THREE.CylinderGeometry(0.7,0.7,x1-x0,32,1,true),mat(0x7a4a33,{side:THREE.DoubleSide,transparent:true,opacity:0.5,emissive:0x331100}));m.rotation.z=-Math.PI/2;m.position.x=(x0+x1)/2;G.add(m);meshes.push(m);
+    const fl=new THREE.PointLight(0xff7a2a,1.6,3.5,2);fl.position.set((x0+x1)/2,0,0);G.add(fl);flames.push(fl);
+    const fg=new THREE.Mesh(new THREE.SphereGeometry(0.35,16,12),new THREE.MeshBasicMaterial({color:0xff8a3a,transparent:true,opacity:0.55}));fg.position.set((x0+x1)/2,0,0);fg.scale.set(1.8,0.8,0.8);G.add(fg);flames.push(fg);}
+  if(type==="cool"||type==="hx"){const col=type==="cool"?0x2f6f9a:0x8a6a3a;const m=new THREE.Mesh(new THREE.BoxGeometry(x1-x0,0.8,0.9),mat(col,{transparent:true,opacity:0.6}));m.position.x=(x0+x1)/2;G.add(m);meshes.push(m);
+    for(let i=0;i<6;i++){const fin=new THREE.Mesh(new THREE.BoxGeometry(0.04,0.82,0.92),mat(type==="cool"?0x9fd0ef:0xe0b070));fin.position.x=x0+(i+0.5)*(x1-x0)/6;G.add(fin);}}
+  world.add(G);comps.push({type,label,meshes});
+  ctags.push({el:mk("ctag",label),v:new THREE.Vector3((x0+x1)/2,y+(y>0?0.9:-1.4),0)});
+}
+const LAY={
+ basic:{comps:[["comp",-3.6,-1.4,0,"Compressor"],["heat",-0.9,0.9,0,"Combustion chamber"],["turb",1.4,3.6,0,"Turbine"]],wp:[[-5,0,0],[-3.6,0,0,0],[-1.4,0,0,1],[1.4,0,0,2],[3.6,0,0,3],[5.2,0,0]],shaft:[-3.8,3.8]},
+ intercool:{comps:[["comp",-5.2,-3.6,0,"LP compressor"],["cool",-3.1,-1.9,2,"Intercooler"],["comp",-1.4,0.2,0,"HP compressor"],["heat",0.7,2.1,0,"Combustion"],["turb",2.6,4.6,0,"Turbine"]],
+   wp:[[-6.4,0,0],[-5.2,0,0,0],[-3.6,0,0,1],[-3.35,0,0],[-3.35,2,0],[-1.65,2,0,2],[-1.65,0,0],[-1.4,0,0],[0.2,0,0,3],[2.6,0,0,4],[4.6,0,0,5],[6,0,0]],shaft:[-5.4,4.8]},
+ reheat:{comps:[["comp",-5,-3.2,0,"Compressor"],["heat",-2.7,-1.5,0,"Combustion 1"],["turb",-1,0.6,0,"HP turbine"],["heat",1.2,2.4,0,"Reheater"],["turb",2.9,4.7,0,"LP turbine"]],
+   wp:[[-6.3,0,0],[-5,0,0,0],[-3.2,0,0,1],[-1,0,0,2],[0.6,0,0,3],[2.9,0,0,4],[4.7,0,0,5],[6.1,0,0]],shaft:[-5.2,4.9]},
+ regen:{comps:[["comp",-4,-2,0,"Compressor"],["hx",-1.4,1.4,2.2,"Heat exchanger"],["heat",-0.9,0.6,0,"Combustion"],["turb",1.6,3.6,0,"Turbine"]],
+   wp:[[-5.4,0,0],[-4,0,0,0],[-2,0,0,1],[-1.7,0,0],[-1.7,2.05,0],[-1.4,2.05,0],[1.4,2.05,0],[1.25,2.05,0,2],[1.25,1.2,0],[-1.2,1.2,0],[-1.2,0,0],[-0.9,0,0],[1.6,0,0,3],[3.6,0,0,4],[4.2,0,0],[4.2,2.35,0],[1.4,2.35,0],[-1.4,2.35,0,5],[-2.4,2.35,0],[-2.4,3.4,0]],shaft:[-4.2,3.8]},
+ all:{comps:[["comp",-6.4,-5.2,0,"LP C"],["cool",-5,-3.9,-2.1,"Intercooler"],["comp",-3.7,-2.5,0,"HP C"],["hx",-2.2,1.6,2.3,"Heat exchanger"],["heat",-1.9,-0.7,0,"Comb."],["turb",-0.3,1.1,0,"HP T"],["heat",1.5,2.6,0,"Reheater"],["turb",3,4.6,0,"LP T"]],
+   wp:[[-7.4,0,0],[-6.4,0,0,0],[-5.2,0,0,1],[-5.1,0,0],[-5.1,-2.1,0],[-3.8,-2.1,0,2],[-3.8,0,0],[-3.7,0,0],[-2.5,0,0,3],[-2.35,0,0],[-2.35,2.15,0],[1.45,2.15,0,4],[1.45,1.2,0],[-2.05,1.2,0],[-2.05,0,0],[-1.9,0,0],[-0.3,0,0,5],[1.1,0,0,6],[3,0,0,7],[4.6,0,0,8],[5.1,0,0],[5.1,2.45,0],[1.6,2.45,0],[-2.2,2.45,0,9],[-3,2.45,0],[-3,3.5,0]],shaft:[-6.6,4.8]}
+};
+function buildWorld(sol){
+  scene.remove(world);world=new THREE.Group();scene.add(world);comps=[];flames=[];tags.forEach(t=>t.el.remove());ctags.forEach(t=>t.el.remove());tags=[];ctags=[];
+  const Lc=LAY[sol.cfg];Lc.comps.forEach(c=>addComp(...c));
+  shaft=new THREE.Mesh(new THREE.CylinderGeometry(0.12,0.12,Lc.shaft[1]-Lc.shaft[0],16),mat(0xa7b4c1,{metalness:0.85,roughness:0.25}));shaft.rotation.z=-Math.PI/2;shaft.position.x=(Lc.shaft[0]+Lc.shaft[1])/2;world.add(shaft);
+  const curve=new THREE.CatmullRomCurve3(Lc.wp.map(w=>new THREE.Vector3(w[0],w[1],w[2])),false,"catmullrom",0.02);
+  world.add(new THREE.Mesh(new THREE.TubeGeometry(curve,400,0.09,8,false),new THREE.MeshBasicMaterial({color:0x3a4a5c,transparent:true,opacity:0.5})));
+  const N=800,smp=[];for(let i=0;i<=N;i++)smp.push(curve.getPointAt(i/N));
+  const nodeU=[];Lc.wp.forEach(w=>{if(w.length>3){let best=0,bd=1e9;const v=new THREE.Vector3(w[0],w[1],w[2]);smp.forEach((s,i)=>{const d=s.distanceToSquared(v);if(d<bd){bd=d;best=i;}});nodeU[w[3]]=best/N;}});
+  path={curve,nodeU};
+  sol.S.forEach((s,i)=>tags.push({el:mk("tag",s.n),v:curve.getPointAt(nodeU[i]).clone().add(new THREE.Vector3(0,0.5,0))}));
+  const span=Lc.shaft[1]-Lc.shaft[0];HOME.set(0,3.8,span*1.15+3.5);camera.position.copy(HOME);controls.target.set(0,0.7,0);
+}
+const parcel=new THREE.Mesh(new THREE.SphereGeometry(0.22,24,16),new THREE.MeshBasicMaterial({color:0xffffff}));
+const halo=new THREE.Mesh(new THREE.SphereGeometry(0.42,24,16),new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:0.25,depthWrite:false}));
+scene.add(parcel,halo);
+const TRAIL=36,trail=[],hist=[];for(let i=0;i<TRAIL;i++){const m=new THREE.Mesh(new THREE.SphereGeometry(0.08,8,6),new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:0.5*(1-i/TRAIL)}));scene.add(m);trail.push(m);}
+const NP=600,ppos=new Float32Array(NP*3),pcol=new Float32Array(NP*3),pu=[];for(let i=0;i<NP;i++)pu.push({u:Math.random(),o:new THREE.Vector3((Math.random()-0.5)*0.5,(Math.random()-0.5)*0.5,(Math.random()-0.5)*0.5)});
+const pg=new THREE.BufferGeometry();pg.setAttribute("position",new THREE.BufferAttribute(ppos,3));pg.setAttribute("color",new THREE.BufferAttribute(pcol,3));
+scene.add(new THREE.Points(pg,new THREE.PointsMaterial({size:0.07,vertexColors:true,transparent:true,opacity:0.75,depthWrite:false})));
+let u=0,playing=true,SOL=null,lastQi=-1,autoOrbit=false;
+function stateAt(uu){const nu=path.nodeU,S=SOL.S,Q=SOL.Q;
+  for(let qi=0;qi<Q.length;qi++){const q=Q[qi];const a=nu[q.a],b=q.b===0?1:nu[q.b];
+    if(uu>=a&&uu<=b){let f=(uu-a)/Math.max(1e-6,b-a);if(q.k==="rej")f=Math.min(1,f*1.6);const A=S[q.a],B=S[q.b];
+      return {qi,T:A.T+(B.T-A.T)*f,p:A.p+(B.p-A.p)*f,s:A.s+(B.s-A.s)*f};}}
+  return {qi:0,T:T1,p:p1,s:0};}
+
+/* ===== charts ===== */
+function prep(c){const dpr=Math.min(2,window.devicePixelRatio||1),W=c.clientWidth,H=c.clientHeight;if(c.width!==Math.round(W*dpr)||c.height!==Math.round(H*dpr)){c.width=Math.round(W*dpr);c.height=Math.round(H*dpr);}const x=c.getContext("2d");x.setTransform(dpr,0,0,dpr,0,0);x.clearRect(0,0,W,H);return {x,W,H};}
+const isoT=(s,p)=>T1*Math.exp((s+R*Math.log(p/p1))/cp);
+function procCurve(q,S){const A=S[q.a],B=S[q.b];if(q.k==="comp"||q.k==="turb")return [[A.s,A.T],[B.s,B.T]];const p=q.k==="rej"?p1:(q.k==="regenH"?B.p:A.p);const a=[];for(let i=0;i<=30;i++){const s=A.s+(B.s-A.s)*i/30;a.push([s,isoT(s,p)]);}return a;}
+function drawTS(){const c=$("ts");if(!c||!SOL)return;const {x,W,H}=prep(c);const S=SOL.S;
+  const ss=S.map(s=>s.s);let smin=Math.min(...ss,0)-0.12,smax=Math.max(...ss)+0.18;if(SOL.X.L)smax=Math.max(smax,SOL.X.L.s+0.15);
+  const Tmin=200,Tmax=Math.max(...S.map(s=>s.T))+150,L=58,Rm=12,Tp=10,B=26;const X=v=>L+(v-smin)/(smax-smin)*(W-L-Rm),Y=v=>H-B-(v-Tmin)/(Tmax-Tmin)*(H-B-Tp);
+  x.font="14px IBM Plex Mono, monospace";x.fillStyle="#9fb0c2";x.strokeStyle="#2b3746";x.lineWidth=1;
+  for(let T=300;T<Tmax;T+=300){const y=Y(T);x.beginPath();x.moveTo(L,y);x.lineTo(W-Rm,y);x.stroke();x.fillText(T+" K",2,y+5);}x.fillText("entropy, s →",W-130,H-6);
+  const line=(pts,col,w,dash)=>{x.strokeStyle=col;x.lineWidth=w;x.setLineDash(dash||[]);x.beginPath();pts.forEach((q,i)=>{const a=X(q[0]),b=Y(q[1]);i?x.lineTo(a,b):x.moveTo(a,b);});x.stroke();x.setLineDash([]);};
+  const dot=(s,l,c,dx,dy,r)=>{const a=X(s.s),b=Y(s.T);x.fillStyle=c;x.beginPath();x.arc(a,b,r||4,0,7);x.fill();x.font="600 16px IBM Plex Mono, monospace";x.fillText(l,a+dx,b+dy);};
+  if(SOL.cfg==="basic"&&SOL.actual){const I=SOL.X;line([[S[0].s,S[0].T],[I.ideal2.s,I.ideal2.T]],"#78b4ea",1.5);line([[S[2].s,S[2].T],[I.ideal4.s,I.ideal4.T]],"#78b4ea",1.5);dot(I.ideal2,"2","#78b4ea",-18,5);dot(I.ideal4,"4","#78b4ea",-18,12);}
+  if(SOL.X.L){const Lp=SOL.X.L,A=S[SOL.X.Lfrom];line([[A.s,A.T],[Lp.s,Lp.T]],"#8a97a6",2,[6,5]);dot(Lp,Lp.n+" (without)","#8a97a6",8,5);}
+  const kc={comp:"#78b4ea",turb:"#78b4ea",heat:"#f0705f",cool:"#5fd0a6",regen:"#f4bd4f",regenH:"#f4bd4f",rej:"#5fd0a6"};
+  SOL.Q.forEach((q,i)=>{const irr=SOL.actual&&((q.k==="comp"&&P.ec<1)||(q.k==="turb"&&P.et<1));line(procCurve(q,S),kc[q.k],i===lastQi?5:2.8,irr?[8,5]:[]);});
+  S.forEach(s=>dot(s,s.n,"#eef3f8",8,-6));
+  const sa=stateAt(u);const a=X(sa.s),b=Y(sa.T);x.fillStyle=css(tcol(sa.T));x.strokeStyle="#fff";x.lineWidth=2.5;x.beginPath();x.arc(a,b,8,0,7);x.fill();x.stroke();
+}
+function drawRp(){const c=$("chart");if(!c)return;const {x,W,H}=prep(c);const L=50,Rm=56,Tp=14,B=34;
+  const X=r=>L+(r-1)/(30-1)*(W-L-Rm);const Ye=e=>H-B-e/0.7*(H-B-Tp);const Yw=w=>H-B-w/400*(H-B-Tp);
+  x.fillStyle="rgba(120,180,234,.10)";x.fillRect(X(11),Tp,X(16)-X(11),H-B-Tp);x.fillStyle="#9fb0c2";x.font="14px IBM Plex Sans, sans-serif";x.fillText("real engines 11–16",X(11)+4,Tp+16);
+  x.strokeStyle="#2b3746";x.lineWidth=1;x.font="13px IBM Plex Mono, monospace";
+  [0,0.2,0.4,0.6].forEach(e=>{const y=Ye(e);x.beginPath();x.moveTo(L,y);x.lineTo(W-Rm,y);x.stroke();x.fillStyle="#78b4ea";x.fillText(Math.round(e*100)+"%",4,y+4);x.fillStyle="#f4bd4f";x.fillText(Math.round(e/0.7*400),W-Rm+6,y+4);});
+  x.fillStyle="#9fb0c2";[5,10,15,20,25,30].forEach(r=>x.fillText(r,X(r)-8,H-B+18));x.fillText("pressure ratio, rₚ",W/2-60,H-4);
+  const eta=r=>1-1/Math.pow(r,E),wn=r=>{const t=Math.pow(r,E);return cp*(P.Tmax*(1-1/t)-T1*(t-1));};
+  const plot=(fn,Yf,col)=>{x.strokeStyle=col;x.lineWidth=3;x.beginPath();let st=false;for(let r=1.05;r<=30;r+=0.2){const v=fn(r);const y=Yf(Math.max(0,v));st?x.lineTo(X(r),y):(x.moveTo(X(r),y),st=true);}x.stroke();};
+  plot(eta,Ye,"#78b4ea");plot(wn,Yw,"#f4bd4f");
+  const r=P.rp;x.strokeStyle="#eef3f8";x.setLineDash([4,4]);x.beginPath();x.moveTo(X(r),Tp);x.lineTo(X(r),H-B);x.stroke();x.setLineDash([]);
+  [[eta(r),Ye,"#78b4ea"],[wn(r),Yw,"#f4bd4f"]].forEach(([v,Yf,c])=>{x.fillStyle=c;x.beginPath();x.arc(X(r),Yf(Math.max(0,v)),7,0,7);x.fill();});
+  x.font="600 15px IBM Plex Sans, sans-serif";x.fillStyle="#78b4ea";x.fillText("efficiency η",L+8,Ye(eta(28))-10);x.fillStyle="#f4bd4f";x.fillText("net work (kJ/kg)",X(19),Yw(wn(19))-12);
+}
+function drawChain(){const c=$("chain");if(!c)return;const {x,W,H}=prep(c);
+  const steps=[["Fuel in",1],["× ηc",P.c_c],["× ηt",P.c_t],["× ηr",P.c_r],["× ηchamber",P.c_ch]];
+  let v=1;const vals=steps.map(s=>(v=v*s[1]));const bw=(W-30)/steps.length;const top=20,base=H-40;
+  vals.forEach((val,i)=>{const h=(base-top)*val;const x0=10+i*bw+8;x.fillStyle=i===vals.length-1?"#5fd0a6":"#78b4ea";x.globalAlpha=i===vals.length-1?1:0.75;x.fillRect(x0,base-h,bw-16,h);x.globalAlpha=1;
+    x.fillStyle="#eef3f8";x.font="600 18px IBM Plex Mono, monospace";x.fillText(Math.round(val*100)+"%",x0+4,base-h-8);
+    x.fillStyle="#9fb0c2";x.font="15px IBM Plex Mono, monospace";x.fillText(steps[i][0],x0,base+20);});
+}
+
+/* ===== slides ===== */
+const fr=(a,b)=>`<span class="frac"><span>${a}</span><span>${b}</span></span>`;
+const box=(t,h)=>`<div class="box">${t?`<h3>${t}</h3>`:""}${h}</div>`;
+const pts=arr=>`<ul class="pts">${arr.map((p,i)=>`<li><b class="n">${i+1}</b><span>${p}</span></li>`).join("")}</ul>`;
+const ctl=k=>{const C={rp:["Pressure ratio, rₚ",2,30,0.5,v=>(+v).toFixed(1)],ec:["Compressor efficiency",0.6,1,0.01,v=>Math.round(v*100)+"%"],et:["Turbine efficiency",0.6,1,0.01,v=>Math.round(v*100)+"%"],
+  eps:["Heat exchanger effectiveness",0,1,0.05,v=>Math.round(v*100)+"%"],c_c:["η compressor",0.5,1,0.01,v=>Math.round(v*100)+"%"],c_t:["η turbine",0.5,1,0.01,v=>Math.round(v*100)+"%"],c_r:["η regenerator",0.5,1,0.01,v=>Math.round(v*100)+"%"],c_ch:["η combustion chamber",0.4,1,0.01,v=>Math.round(v*100)+"%"]}[k];
+  return `<div class="ctl"><label for="c_${k}">${C[0]}</label><output id="o_${k}">${C[4](P[k])}</output><input id="c_${k}" data-k="${k}" type="range" min="${C[1]}" max="${C[2]}" step="${C[3]}" value="${P[k]}"></div>`;};
+const fmtF={rp:v=>(+v).toFixed(1),pct:v=>Math.round(v*100)+"%"};
+const kpi=(l,v,e,cls)=>`<div class="kpi"><span>${l}</span><strong class="${cls||""}">${v}</strong>${e?`<em>${e}</em>`:""}</div>`;
+const kj=v=>Math.round(v)+"";const pc=v=>(v*100).toFixed(1)+"%";
+
+const SL=[
+ {k:"ENGR 453 · Power cycles",h:"The Brayton Cycle",sub:"How a gas turbine turns fuel into work, and how engineers make it better.",cfg:"basic",act:false,title:true,full:true},
+ {k:"1 · The big picture",h:"Three parts, one shaft",sub:"Air in, squeeze, burn, expand. The air never turns to liquid.",cfg:"basic",act:false,
+  side:()=>box("",pts(["<b>Compressor</b> squeezes the air","<b>Combustion chamber</b> burns fuel in it","<b>Turbine</b> is spun by the hot gas"]))
+   +box("The whole idea",`<div class="f"><i>W</i><sub>net</sub> = <i>W</i><sub>turbine</sub> − <i>W</i><sub>compressor</sub></div>`)
+   +box("",`<div style="font-size:19px">The turbine turns the shaft. The shaft turns the compressor. <b>Whatever is left over</b> is useful power.</div>`)},
+ {k:"2 · Ideal cycle",h:"Four processes",sub:"Squeeze and expand with no friction (constant entropy). Burn and exhaust at constant pressure.",cfg:"basic",act:false,
+  side:()=>box("T–s diagram · follow the glowing dot",`<canvas id="ts"></canvas>`)+box("",`<div class="f">${fr("<i>T</i><sub>2</sub>","<i>T</i><sub>1</sub>")} = (${fr("<i>p</i><sub>2</sub>","<i>p</i><sub>1</sub>")})<sup>(γ−1)/γ</sup></div>`)},
+ {k:"3 · Real engines",h:"Friction costs work",sub:"Real compressors and turbines are irreversible. Points 2′ and 4′ shift right and end up hotter.",cfg:"basic",act:true,
+  side:()=>box("T–s · thin = ideal, dashed = real",`<canvas id="ts"></canvas>`)+box("",ctl("ec")+ctl("et")+`<div class="kpis" id="kp"></div><div id="al"></div>`),
+  live:()=>{const X=SOL.X;$("kp").innerHTML=kpi("Net work (kJ/kg)",X.wn>0?kj(X.wn):"0",`ideal ${kj(X.wni)}`,X.wn<X.wni?"down":"")+kpi("Efficiency",X.wn>0?pc(X.eta):"—",`ideal ${pc(X.wni/X.qini)}`,"down");
+    $("al").innerHTML=X.wn<=0?`<div class="alert" style="margin-top:10px">The turbine can't even drive the compressor. The engine stalls.</div>`:`<div style="margin-top:10px;font-size:17px;color:var(--muted)">Compressor eats <b style="color:var(--ink)">${Math.round(X.bw*100)}%</b> of the turbine's work.</div>`;}},
+ {k:"4 · Pressure ratio",h:"Efficiency keeps rising. Work doesn't.",sub:"Squeeze harder and efficiency improves, but the turbine's temperature limit caps the work.",cfg:"basic",act:false,
+  side:()=>box("Effect of rₚ  (T₃ = 1300 K)",`<canvas id="chart"></canvas>`)+box("",ctl("rp")+`<div class="kpis" id="kp"></div>`),
+  live:()=>{const X=SOL.X;$("kp").innerHTML=kpi("Efficiency",pc(X.eta))+kpi("Net work (kJ/kg)",kj(X.wn));}},
+ {k:"5 · Making it better",h:"Three ways to improve",sub:"",cfg:"intercool",act:true,steps:[
+   {t:"Intercooling",cfg:"intercool",sub:"Squeeze in two stages and cool the air in between. Cold air is easier to squeeze.",
+    s:()=>`<div class="kpis">${kpi("Compressor work",kj(SOL.X.wc),"without: "+kj(SOL.X.w.wc),"up")}${kpi("Net work",kj(SOL.X.wn),"without: "+kj(SOL.X.w.wn),"up")}${kpi("Fuel heat needed",kj(SOL.X.qin),"without: "+kj(SOL.X.w.qin),"down")}</div><div style="font-size:17px;color:var(--muted);margin-top:8px">More power, but more fuel too. Values in kJ/kg.</div>`},
+   {t:"Reheating",cfg:"reheat",sub:"Heat the gas again between two turbines. HP turbine drives the compressor; LP turbine gives the power.",
+    s:()=>`<div class="kpis">${kpi("Turbine work",kj(SOL.X.wt),"without: "+kj(SOL.X.w.wt),"up")}${kpi("Net work",kj(SOL.X.wn),"without: "+kj(SOL.X.w.wn),"up")}${kpi("Exhaust temp.",Math.round(SOL.S[5].T)+" K","without: "+Math.round(SOL.X.L.T)+" K","down")}</div><div style="font-size:17px;color:var(--muted);margin-top:8px">Pressure lines spread apart to the right, so the second expansion gives more work.</div>`},
+   {t:"Regeneration",cfg:"regen",sub:"Use the hot exhaust to preheat the compressed air. Same work, less fuel.",
+    s:()=>`<div class="kpis">${kpi("Fuel heat needed",kj(SOL.X.qin),"without: "+kj(SOL.X.w.qin),"up")}${kpi("Efficiency",pc(SOL.X.eta),"without: "+pc(SOL.X.w.eta),"up")}</div>${SOL.X.works?"":`<div class="alert" style="margin-top:8px">Exhaust is colder than the compressed air: regeneration can't help here.</div>`}
+      <div class="quiz" style="margin-top:10px"><div style="font-size:17px">Lecture 12 · Which improvement needs only <b>one</b> extra piece of equipment?</div>${["Intercooling","Reheating","Regeneration","All of the above"].map((o,j)=>`<button data-j="${j}">${"ABCD"[j]}) ${o}</button>`).join("")}</div>`,
+    quiz:2},
+   {t:"All three",cfg:"all",sub:"Intercooling makes the air colder, reheating makes the exhaust hotter, and the heat exchanger uses that gap.",
+    s:()=>`<div class="f"><i>Q</i><sub>1</sub> + <i>Q</i><sub>2</sub> − <i>Q</i><sub>3</sub> − <i>Q</i><sub>4</sub> = <i>W</i></div><div class="kpis">${kpi("Net work",kj(SOL.X.wn),"simple cycle: "+kj(SOL.X.w.wn),"up")}${kpi("Efficiency",pc(SOL.X.eta),"simple cycle: "+pc(SOL.X.w.eta),"up")}</div>`}
+  ]},
+ {k:"6 · Lecture 12",h:"Overall efficiency is a chain",sub:"Every component loses a bit. The losses multiply.",cfg:"regen",act:true,
+  side:()=>box("",`<div class="f">η<sub>overall</sub> = η<sub>c</sub> · η<sub>t</sub> · η<sub>r</sub> · η<sub>chamber</sub></div>`)+box("What survives each step",`<canvas id="chain"></canvas>`)
+   +box("",ctl("c_c")+ctl("c_t")+ctl("c_r")+ctl("c_ch")+`<div class="kpis" id="kp"></div>`)
+   +box("Lecture 12 example",`<div style="font-size:18px">Output 17.5 MW, input 0.5 × 85 MW = 42.5 MW<div class="f" style="font-size:24px">η<sub>overall</sub> = ${fr("17.5","42.5")} = 41% &nbsp;→&nbsp; η<sub>chamber</sub> = ${fr("0.41","0.85³")} = 67%</div></div>`),
+  live:()=>{const o=P.c_c*P.c_t*P.c_r*P.c_ch;$("kp").innerHTML=kpi("Overall efficiency",pc(o),"",o<0.35?"down":"up");drawChain();}},
+ {k:"7 · Big picture",h:"Brayton vs Rankine, and using both",sub:"A combined plant uses the gas turbine's hot exhaust to make steam.",cfg:"basic",act:true,
+  side:()=>box("The 4 differences (Lecture 9)",`<table class="cmp"><tr><th>Rankine</th><th>Brayton</th></tr><tr><td>Steam turbine</td><td>Gas turbine</td></tr><tr><td>Steam / vapour cycle</td><td>Has a combustion chamber</td></tr><tr><td>4 components</td><td>3 components</td></tr><tr><td colspan="2">Brayton has higher pressure differences for the same capacity, due to combustion</td></tr></table>`)
+   +box("Combined cycle",`<div class="flow"><span>Gas turbine → power</span><i>→ hot exhaust →</i><span>Heat-recovery boiler</span><i>→ steam →</i><span>Steam turbine → extra power</span></div>`)
+   +box("",`<div style="font-size:26px;font-weight:600;text-align:center">Thank you · Questions?</div>`)}
+];
+
+let SI=0,SUB=0;
+function render(){
+  const s=SL[SI];const step=s.steps?s.steps[SUB]:null;
+  $("kicker").textContent=s.k;$("h1").textContent=step?`${s.h}: ${step.t}`:s.h;$("sub").textContent=step?step.sub:s.sub;
+  $("tabs").innerHTML=s.steps?s.steps.map((st2,i)=>`<button data-i="${i}" class="${i===SUB?"on":""}">${st2.t}</button>`).join(""):"";
+  document.querySelectorAll("#tabs button").forEach(b=>b.onclick=()=>{SUB=+b.dataset.i;render();});
+  $("main").classList.toggle("full",!!s.full);$("titleCard").style.display=s.title?"":"none";$("nowBar").style.display=s.title?"none":"";document.querySelector(".legend").style.display=s.title?"none":"";document.querySelector(".vctl").style.display=s.title?"none":"";
+  autoOrbit=!!s.title;
+  const cfg=step?step.cfg:s.cfg;const old=SOL&&SOL.cfg;SOL=solve(cfg,s.act);if(old!==cfg||!path)buildWorld(SOL);
+  let h="";if(step){h=box("T–s · grey dashed = without the improvement",`<canvas id="ts"></canvas>`)+box("",step.s());}else if(s.side)h=s.side();
+  $("side").innerHTML=h;
+  document.querySelectorAll("#side input[type=range]").forEach(inp=>inp.addEventListener("input",e=>{const k=e.target.dataset.k;P[k]=+e.target.value;$("o_"+k).textContent=(k==="rp"?fmtF.rp:fmtF.pct)(P[k]);update();}));
+  if(step&&step.quiz!==undefined)document.querySelectorAll(".quiz button").forEach(b=>b.onclick=()=>{const j=+b.dataset.j;b.classList.add(j===step.quiz?"right":"wrong");document.querySelectorAll(".quiz button")[step.quiz].classList.add("right");});
+  $("dots").innerHTML=SL.map((_,i)=>`<button aria-label="Slide ${i+1}" class="${i===SI?"cur":""}" data-i="${i}"></button>`).join("");
+  document.querySelectorAll("#dots button").forEach(b=>b.onclick=()=>{SI=+b.dataset.i;SUB=0;render();});
+  $("count").textContent=`${SI+1} / ${SL.length}`;$("prev").disabled=SI===0&&SUB===0;
+  lastQi=-1;resize();update(true);
+}
+function update(skipSolve){const s=SL[SI];const step=s.steps?s.steps[SUB]:null;
+  if(!skipSolve){SOL=solve(step?step.cfg:s.cfg,s.act);SOL.S.forEach((x,i)=>{if(tags[i])tags[i].el.textContent=x.n;});}
+  if(step){const holder=document.querySelectorAll("#side .box")[1];if(holder&&!skipSolve){/* keep quiz state: only re-render when no quiz */ if(step.quiz===undefined)holder.innerHTML=step.s();}}
+  if(s.live)s.live();drawTS();drawRp();drawChain();}
+function next(){const s=SL[SI];if(s.steps&&SUB<s.steps.length-1){SUB++;}else if(SI<SL.length-1){SI++;SUB=0;}render();}
+function prev(){const s=SL[SI];if(s.steps&&SUB>0){SUB--;}else if(SI>0){SI--;SUB=SL[SI].steps?SL[SI].steps.length-1:0;}render();}
+$("next").onclick=next;$("prev").onclick=prev;
+window.addEventListener("keydown",e=>{if(e.target.tagName==="INPUT")return;if(e.key==="ArrowRight"||e.key===" "||e.key==="PageDown"){e.preventDefault();next();}if(e.key==="ArrowLeft"||e.key==="PageUp"){e.preventDefault();prev();}});
+$("fs").onclick=()=>{try{if(!document.fullscreenElement){const p=document.documentElement.requestFullscreen();if(p&&p.catch)p.catch(()=>{$("fs").textContent="Full screen unavailable";});}else document.exitFullscreen();}catch(err){$("fs").textContent="Full screen unavailable";}};
+document.addEventListener("fullscreenchange",()=>{$("fs").textContent=document.fullscreenElement?"Exit full screen":"Full screen";setTimeout(resize,100);});
+const reduce=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+function setPlay(v){playing=v;$("play").textContent=v?"Pause":"Play";}setPlay(!reduce);
+$("play").onclick=()=>setPlay(!playing);$("reset").onclick=()=>{camera.position.copy(HOME);controls.target.set(0,0.7,0);};
+
+/* ===== loop ===== */
+function resize(){const w=view.clientWidth,h=view.clientHeight;if(!w||!h)return;renderer.setSize(w,h,false);renderer.domElement.style.width=w+"px";renderer.domElement.style.height=h+"px";camera.aspect=w/h;camera.updateProjectionMatrix();drawTS();drawRp();drawChain();}
+window.addEventListener("resize",resize);
+const v3=new THREE.Vector3();let last=performance.now();
+function project(v,el){v3.copy(v).project(camera);const w=view.clientWidth,h=view.clientHeight;el.style.display=v3.z<1?"":"none";el.style.left=((v3.x+1)/2*w)+"px";el.style.top=((1-v3.y)/2*h)+"px";}
+function loop(now){const dt=Math.max(0,Math.min(0.05,(now-last)/1000));last=now;
+  if(playing&&path){u+=dt*0.07;if(u>=1){u=0;hist.length=0;}
+    world.traverse(o=>{if(o.userData.spin)o.rotation.x+=dt*4;});if(shaft)shaft.rotation.x+=dt*4;
+    flames.forEach(f=>{if(f.isLight)f.intensity=1.3+Math.random()*0.6;else f.scale.x=1.6+Math.random()*0.4;});
+    for(let i=0;i<NP;i++){const q=pu[i];q.u+=dt*0.077;if(q.u>1)q.u-=1;const p=path.curve.getPointAt(q.u);const c=tcol(stateAt(q.u).T);ppos[i*3]=p.x+q.o.x*0.9;ppos[i*3+1]=p.y+q.o.y;ppos[i*3+2]=p.z+q.o.z;pcol[i*3]=c[0];pcol[i*3+1]=c[1];pcol[i*3+2]=c[2];}
+    pg.attributes.position.needsUpdate=true;pg.attributes.color.needsUpdate=true;}
+  if(autoOrbit){const a=now*0.00012;camera.position.set(Math.sin(a)*10,3.2+Math.sin(a*0.7)*1.0,Math.cos(a)*10);controls.target.set(0,0.4,0);}
+  if(path){const p=path.curve.getPointAt(u);parcel.position.copy(p);halo.position.copy(p);const sa=stateAt(u);const c=tcol(sa.T);parcel.material.color.setRGB(...c);halo.material.color.setRGB(...c);
+    hist.unshift(p.clone());if(hist.length>TRAIL*2)hist.pop();trail.forEach((m,i)=>{const h=hist[i*2];if(h){m.position.copy(h);m.visible=true;m.material.color.setRGB(...c);}else m.visible=false;});
+    $("parcelTag").textContent=`${Math.round(sa.T)} K · ${Math.round(sa.p)} kPa`;project(p,$("parcelTag"));$("parcelTag").style.display=SL[SI].title?"none":$("parcelTag").style.display;
+    if(sa.qi!==lastQi){lastQi=sa.qi;const q=SOL.Q[sa.qi];$("nowPill").textContent=`${SOL.S[q.a].n} → ${SOL.S[q.b].n}  ${q.c}`;
+      comps.forEach(cm=>{const hit=cm.label===q.c||q.c.indexOf(cm.label)===0||cm.label.indexOf(q.c.split(" ")[0])===0&&cm.type!=="hx"&&cm.type!=="cool"&&(q.k==="heat"?cm.type==="heat":true)||((q.k==="regen"||q.k==="regenH")&&cm.type==="hx")||(q.k==="cool"&&cm.type==="cool");
+        cm.meshes.forEach(m=>m.material.emissive&&m.material.emissive.setHex(hit?0x664018:(cm.type==="heat"?0x331100:0)));});
+      ctags.forEach((t,i)=>t.el.classList.toggle("hot",comps[i]&&comps[i].meshes[0]&&comps[i].meshes[0].material.emissive.getHex()===0x664018));}
+    drawTS();}
+  controls.update();renderer.render(scene,camera);
+  tags.forEach(t=>project(t.v,t.el));ctags.forEach(t=>project(t.v,t.el));
+  requestAnimationFrame(loop);}
+render();requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>

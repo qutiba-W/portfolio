@@ -1,0 +1,1055 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Self-Protecting Gear Drive — Qutaiba Mantfaji</title>
+    <meta name="description" content="Torque-controlled gear drive on 3D-printed PETG gears: Arduino integral governor, INA219 current feedback, an interactive wiring diagram, the transfer-function model and live graphs of the rig simulation." />
+    <meta name="author" content="Qutaiba W. Mantfaji" />
+    <meta property="og:title" content="Self-Protecting Gear Drive — Qutaiba Mantfaji" />
+    <meta property="og:description" content="Torque-controlled gear drive on 3D-printed PETG gears: Arduino integral governor, INA219 current feedback, an interactive wiring diagram, the transfer-function model and live graphs of the rig simulation." />
+    <meta property="og:type" content="article" />
+    <meta name="theme-color" content="#120a09" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Open+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="../assets/theme.css?v=37" />
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script id="tailwind-config">
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        bg: 'var(--color-bg)',
+                        surface: 'var(--color-surface)',
+                        line: 'var(--color-border)',
+                        ink: 'var(--color-text)',
+                        dim: 'var(--color-text-dim)',
+                        accent: 'var(--color-accent)',
+                        'accent-ink': 'var(--color-accent-ink)',
+                    },
+                    fontFamily: {
+                        heading: ['Open Sans', 'system-ui', 'sans-serif'],
+                        body: ['Open Sans', 'system-ui', 'sans-serif'],
+                        mono: ['IBM Plex Mono', 'ui-monospace', 'monospace'],
+                    },
+                },
+            },
+        }
+    </script>
+    <script src="../assets/motion.js?v=37" defer></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous" />
+    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous" defer></script>
+    <style>
+        /* interactive wiring diagram */
+        #gw-svg { display: block; width: 100%; height: auto; font-family: 'IBM Plex Mono', monospace; }
+        .gw-p rect:not(.gw-hit):not(.gw-comp) { fill: var(--color-surface-2); stroke: var(--color-muted); stroke-width: 1.5; transition: stroke .15s, fill .15s; }
+        .gw-p { cursor: pointer; outline: none; }
+        .gw-p:hover rect:not(.gw-hit):not(.gw-comp), .gw-p:focus-visible rect:not(.gw-hit):not(.gw-comp), .gw-p.gw-on rect:not(.gw-hit):not(.gw-comp) { stroke: var(--color-accent); fill: var(--color-accent-soft); }
+        .gw-hit { fill: transparent; stroke: none; }
+        .gw-comp { fill: var(--color-surface-2); stroke: var(--color-text-dim); stroke-width: 1.5; }
+        .gw-p.gw-on .gw-comp, .gw-p:hover .gw-comp { stroke: var(--color-accent); }
+        .gw-t { fill: var(--color-text); font-size: 13px; font-weight: 600; text-anchor: middle; dominant-baseline: central; font-family: 'Open Sans', sans-serif; }
+        .gw-s { fill: var(--color-text-dim); font-size: 10.5px; text-anchor: middle; dominant-baseline: central; }
+        .gw-pin { fill: var(--color-text-dim); font-size: 11px; dominant-baseline: central; }
+        .gw-end { text-anchor: end; } .gw-start { text-anchor: start; }
+        .gw-sym { stroke: var(--color-text-dim); stroke-width: 1.6; fill: none; }
+        .gw-w3 { stroke-width: 3; } .gw-fill { fill: var(--color-text-dim); }
+        .gw-bulb { fill: rgba(240, 200, 90, .16); stroke: var(--color-text-dim); stroke-width: 1.6; }
+        .gw-deco circle { fill: var(--color-text-dim); }
+        .gw-w { fill: none; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; cursor: pointer; transition: opacity .15s, stroke-width .15s; }
+        .gw-thick { stroke-width: 3.2; } .gw-opt { stroke-width: 1.6; }
+        .gw-focus .gw-w { opacity: .18; } .gw-focus .gw-w.gw-on { opacity: 1; stroke-width: 4.5; }
+        .gw-leg text { fill: var(--color-text-dim); font-size: 10px; dominant-baseline: central; }
+        .gw-leg line { stroke-width: 3; }
+        .gw-built .gw-opt-c1, .gw-built .gw-opt-d1, .gw-built .gw-opt-c2, .gw-built #n-c2 { opacity: .25; }
+        .gw-built.gw-focus #n-c2.gw-on, .gw-built .gw-p.gw-on { opacity: 1; }
+        .gw-tab { font-family: 'IBM Plex Mono', monospace; font-size: 12px; padding: 4px 10px; border: 1px solid var(--color-border); border-radius: 6px; color: var(--color-text-dim); }
+        .gw-tab[aria-pressed="true"] { border-color: var(--color-accent); color: var(--color-accent-ink); background: var(--color-accent-soft); }
+        /* equations */
+        .eq-row { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 12px; overflow-x: auto; }
+        .eq-no { font-family: 'IBM Plex Mono', monospace; font-size: 12px; color: var(--color-text-dim); }
+        .tex { color: var(--color-text); overflow-x: auto; overflow-y: hidden; }
+        .katex-display { margin: .4em 0; }
+        .rng { width: 100%; accent-color: var(--color-accent); }
+        .tbl { width: 100%; border-collapse: collapse; font-size: 13px; }
+        .tbl th, .tbl td { padding: 6px 8px; border-bottom: 1px solid var(--color-border); text-align: left; vertical-align: top; }
+        .tbl th { color: var(--color-text-dim); font-weight: 500; font-family: 'IBM Plex Mono', monospace; font-size: 12px; }
+        .tbl td.num { font-family: 'IBM Plex Mono', monospace; }
+        .lg-btn { font-family: 'IBM Plex Mono', monospace; font-size: 12px; padding: 5px 10px; border: 1px solid var(--color-border); border-radius: 6px; color: var(--color-text-dim); }
+        .lg-btn[aria-pressed="true"], .lg-btn.primary { border-color: var(--color-accent); color: var(--color-accent-ink); background: var(--color-accent-soft); }
+    </style>
+</head>
+
+<body class="bg-bg text-ink font-body">
+    <!-- Navbar -->
+    <header class="sticky top-0 z-50 w-full border-b border-line bg-bg/95 backdrop-blur-sm">
+        <div class="max-w-[1100px] mx-auto px-4 sm:px-6 flex items-center justify-between h-16">
+            <a href="../index.html" class="font-heading font-bold tracking-tight text-ink hover:text-accent-ink transition-colors">Qutaiba W. Mantfaji</a>
+            <nav class="flex items-center gap-6" aria-label="Main">
+                <a href="../index.html#projects" class="text-sm text-dim hover:text-accent-ink transition-colors">Projects</a>
+                <a href="../index.html#contact" class="text-sm text-dim hover:text-accent-ink transition-colors">Contact</a>
+            </nav>
+        </div>
+    </header>
+
+        <main class="max-w-[1100px] mx-auto px-4 sm:px-6 py-14">
+        <!-- Breadcrumb -->
+        <nav class="font-mono text-xs text-dim mb-10" aria-label="Breadcrumb">
+            <a href="../index.html" class="hover:text-accent-ink">Home</a>
+            <span aria-hidden="true"> / </span>
+            <a href="../categories/engineering.html" class="hover:text-accent-ink">Engineering</a>
+            <span aria-hidden="true"> / </span>
+            <span class="text-ink">Self-Protecting Gear Drive</span>
+        </nav>
+
+        <!-- Header -->
+        <div class="mb-12">
+            <div class="flex items-center gap-3 mb-5">
+                <span class="badge badge-local">Course project</span>
+                <span class="cat-tag">Engineering &middot; Fall 2026</span>
+            </div>
+            <h1 class="font-heading text-3xl md:text-5xl font-bold tracking-tight mb-5">Self-Protecting Gear Drive</h1>
+            <p class="text-dim text-lg max-w-[680px]">
+                A torque-controlled drive on 3D-printed PETG gears. An Arduino reads motor current, estimates the
+                torque on the teeth, and lowers the motor's power before the gears are overloaded. Built for
+                ENGR&nbsp;461 System Dynamics and Control under the team name Dentician.
+            </p>
+        </div>
+
+        <div class="grid lg:grid-cols-[1fr_300px] gap-10 items-start">
+            <!-- Body -->
+            <article class="space-y-12">
+                <section>
+                    <h2 class="section-label mb-4">The Problem</h2>
+                    <p class="text-dim leading-relaxed max-w-[680px]">
+                        Printed plastic gears fail at the teeth, and the force on a tooth comes from torque. So the
+                        controller holds the torque, not the speed: when the load grows, the motor slows down
+                        instead of pushing harder. There is no torque sensor and no encoder on the rig, so torque,
+                        speed and tooth stress are all estimated from two current sensors.
+                    </p>
+                    <figure class="mt-6 max-w-[680px]">
+                        <div class="rounded-md overflow-hidden border border-line bg-white">
+                            <img src="../assets/gear-cad-render.png"
+                                alt="Fusion 360 render of the rig: two 775 motors behind a wooden plate driving a pair of 31-tooth gears"
+                                class="w-full h-auto object-contain" width="982" height="833" loading="lazy" />
+                        </div>
+                        <figcaption class="font-mono text-xs text-dim mt-2">The rig in Fusion 360. Motor 1 drives, Motor 2 is the load (it runs as a generator). The 31-tooth gears mesh 1:1.</figcaption>
+                    </figure>
+                </section>
+
+                <section>
+                    <h2 class="section-label mb-4">The Build</h2>
+                    <p class="text-dim leading-relaxed max-w-[680px] mb-5">
+                        The rig as built in the lab: both 775 motors on a painted wooden stand, with the Arduino Uno,
+                        the MOSFET switch board and the INA219 current sensors on a breadboard beside it.
+                    </p>
+                    <figure class="mb-6 max-w-[680px]">
+                        <div class="rounded-md overflow-hidden border border-line">
+                            <img src="../assets/gear-rig-front.jpg"
+                                alt="Photo of the built rig on a lab table: two motors on a black wooden stand, a breadboard with an Arduino Uno, a green MOSFET board and two blue current sensors"
+                                class="w-full h-auto" width="1200" height="1600" loading="lazy" />
+                        </div>
+                        <figcaption class="font-mono text-xs text-dim mt-2">The rig from the front, with the controller breadboard in the foreground.</figcaption>
+                    </figure>
+                    <figure class="mb-6 max-w-[680px]">
+                        <div class="rounded-md overflow-hidden border border-line aspect-video bg-black">
+                            <iframe src="https://www.youtube-nocookie.com/embed/uMopvzeIkD0?rel=0"
+                                title="Video of the gear-drive rig" class="w-full h-full" loading="lazy"
+                                allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; fullscreen"
+                                referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+                        </div>
+                        <figcaption class="font-mono text-xs text-dim mt-2">The rig on video.</figcaption>
+                    </figure>
+                    <div class="grid sm:grid-cols-2 gap-4 max-w-[680px]">
+                        <figure>
+                            <div class="rounded-md overflow-hidden border border-line">
+                                <img src="../assets/gear-rig-side.jpg"
+                                    alt="Photo of the rig from the side: the two motors behind the plate and the gear behind them, wired to the breadboard"
+                                    class="w-full h-auto" width="1200" height="1600" loading="lazy" />
+                            </div>
+                            <figcaption class="font-mono text-xs text-dim mt-2">Side view: the motors and the gear behind the plate.</figcaption>
+                        </figure>
+                        <figure>
+                            <div class="rounded-md overflow-hidden border border-line">
+                                <img src="../assets/gear-board-top.jpg"
+                                    alt="Top-down photo of the breadboard: Arduino Uno, MOSFET switch board and a current sensor"
+                                    class="w-full h-auto" width="1400" height="1400" loading="lazy" />
+                            </div>
+                            <figcaption class="font-mono text-xs text-dim mt-2">The controller wiring from above.</figcaption>
+                        </figure>
+                    </div>
+                </section>
+
+                <section>
+                    <h2 class="section-label mb-4">The Control Loop</h2>
+                    <figure class="mb-6 max-w-[680px]">
+                        <div class="rounded-md overflow-hidden border border-line bg-white">
+                            <img src="../assets/gear-block-diagram.png"
+                                alt="Block diagram: setpoint, integral governor on the Arduino, HW-548 MOSFET board, motor and gears, INA219 current feedback"
+                                class="w-full h-auto object-contain" width="2048" height="812" loading="lazy" />
+                        </div>
+                        <figcaption class="font-mono text-xs text-dim mt-2">Feedback loop. Torque is estimated from Motor 1 current: T&#8321; = K(I&#8321; &minus; I&#8320;), then filtered.</figcaption>
+                    </figure>
+                    <div class="space-y-5 max-w-[680px]">
+                        <div class="card p-5">
+                            <h3 class="font-heading font-bold mb-2">Measure, every 20&nbsp;ms</h3>
+                            <p class="text-dim text-sm leading-relaxed">
+                                Two INA219 sensors read current and voltage over I&sup2;C. Each reading averages 32
+                                samples, then passes a first-order filter (&alpha; = 0.2) with the zero offset removed.
+                            </p>
+                        </div>
+                        <div class="card p-5">
+                            <h3 class="font-heading font-bold mb-2">Estimate torque, speed and stress</h3>
+                            <p class="text-dim text-sm leading-relaxed">
+                                Torque comes from Motor 1 current, speed from Motor 2's generator voltage, and tooth
+                                bending stress from the Lewis equation with a dynamic factor
+                                (<span class="font-mono text-accent-ink">d = 62&nbsp;mm, m = 2&nbsp;mm, Y = 0.362</span>).
+                            </p>
+                        </div>
+                        <div class="card p-5">
+                            <h3 class="font-heading font-bold mb-2">Decide with an integral governor</h3>
+                            <p class="text-dim text-sm leading-relaxed">
+                                The three limits are folded into one utilisation number. Above 0.9 an integral
+                                governor builds a PWM ceiling until utilisation is exactly 1, which removes the
+                                steady-state error the first proportional version left. Output is slew-limited to
+                                &plusmn;5 counts per step.
+                            </p>
+                        </div>
+                        <div class="card p-5">
+                            <h3 class="font-heading font-bold mb-2">Protect</h3>
+                            <p class="text-dim text-sm leading-relaxed">
+                                Three latched trips cut the motor, each held for 200&nbsp;ms so one noisy reading cannot
+                                fire it: current above <span class="font-mono text-accent-ink">6&nbsp;A</span>, stress
+                                above <span class="font-mono text-accent-ink">1.25&nbsp;&sigma;<sub>safe</sub></span>, and
+                                battery below 11&nbsp;V at full PWM. On the bench the current stop was lowered to
+                                0.7&nbsp;A, held 60&nbsp;ms.
+                            </p>
+                        </div>
+                    </div>
+                </section>
+
+                <section>
+                    <h2 class="section-label mb-4">The Circuit</h2>
+                    <p class="text-dim leading-relaxed max-w-[680px] mb-5">
+                        Motor 1 is switched on its positive side by an opto-isolated HW-548 MOSFET board, driven by PWM on
+                        pin D9. Two INA219 sensors read current and voltage: Sensor 1 on the driving motor, Sensor 2 on
+                        Motor 2, which runs as a generator on the output gear. Click any part or wire to see what it does,
+                        and switch between the report's design and the final build.
+                    </p>
+                    <div class="card p-4 max-w-[680px]" id="gw">
+                        <div class="flex flex-wrap items-center gap-2 mb-3 text-sm" role="group" aria-label="Circuit version">
+                            <button type="button" class="gw-tab" data-v="design" aria-pressed="true">Design (report, v8)</button>
+                            <button type="button" class="gw-tab" data-v="built" aria-pressed="false">As built (final code, v23)</button>
+                        </div>
+                        <svg id="gw-svg" viewBox="0 0 680 728" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Interactive wiring diagram of the gear drive: Arduino Uno, HW-548 MOSFET board, two INA219 sensors, two motors, supply and bulb load">
+                            <defs>
+                                <g id="gw-gnd"><line x1="-12" y1="0" x2="12" y2="0"/><line x1="-8" y1="6" x2="8" y2="6"/><line x1="-4" y1="12" x2="4" y2="12"/></g>
+                            </defs>
+                            <!-- wires -->
+                            <g class="gw-wires">
+                                <path class="gw-w" id="n-pwm"  data-n="pwm"  stroke="#4a9ae8" d="M148,48 H228"/>
+                                <path class="gw-w" id="n-sgnd" data-n="sgnd" stroke="#8d8580" d="M148,88 H228"/>
+                                <path class="gw-w" id="n-5v1"  data-n="5v"   stroke="#d08a2a" d="M148,268 H228"/>
+                                <path class="gw-w" id="n-gnd1" data-n="lgnd" stroke="#8d8580" d="M148,293 H228"/>
+                                <path class="gw-w" id="n-scl1" data-n="scl1" stroke="#2fb486" d="M148,318 H228"/>
+                                <path class="gw-w" id="n-sda1" data-n="sda1" stroke="#9a8cf0" d="M148,343 H228"/>
+                                <path class="gw-w" id="n-5v2"  data-n="5v"   stroke="#d08a2a" d="M192,508 H228"/>
+                                <path class="gw-w" id="n-gnd2" data-n="lgnd" stroke="#8d8580" d="M192,533 H228"/>
+                                <path class="gw-w" id="n-scl2" data-n="scl2" stroke="#2fb486" d="M148,558 H228"/>
+                                <path class="gw-w" id="n-sda2" data-n="sda2" stroke="#9a8cf0" d="M148,583 H228"/>
+                                <path class="gw-w" id="n-dcm"  data-n="dcm"  stroke="#8d8580" d="M378,33 H528"/>
+                                <path class="gw-w gw-thick" id="n-dcp"  data-n="dcp"  stroke="#e04a44" d="M378,78 H438 M478,78 H528"/>
+                                <path class="gw-w gw-thick" id="n-outp" data-n="outp" stroke="#e04a44" d="M378,168 H458 V268 H378"/>
+                                <path class="gw-w gw-thick" id="n-m1p"  data-n="m1p"  stroke="#e04a44" d="M378,343 H528"/>
+                                <path class="gw-w gw-thick" id="n-outm" data-n="outm" stroke="#8d8580" d="M378,123 H618 V298"/>
+                                <path class="gw-w gw-opt" id="n-c2" data-n="c2" stroke="#c0605a" d="M498,343 V418 H580 M590,418 H663 V258 H618"/>
+                                <path class="gw-w gw-thick" id="n-g1" data-n="g1" stroke="#e8743a" d="M378,508 H528"/>
+                                <path class="gw-w gw-thick" id="n-g2" data-n="g2" stroke="#e8743a" d="M378,583 H408 V658 H441 M475,658 H618 V558"/>
+                            </g>
+                            <!-- junction dots and ground symbols -->
+                            <g class="gw-deco">
+                                <circle cx="408" cy="33" r="3.5" class="gw-opt-c1"/><circle cx="408" cy="78" r="3.5" class="gw-opt-c1"/>
+                                <circle cx="408" cy="123" r="3.5" class="gw-opt-d1"/><circle cx="408" cy="168" r="3.5" class="gw-opt-d1"/>
+                                <circle cx="498" cy="343" r="3.5" class="gw-opt-c2"/><circle cx="618" cy="258" r="3.5" class="gw-opt-c2"/>
+                                <use href="#gw-gnd" x="188" y="98" class="gw-sym"/><line x1="188" y1="88" x2="188" y2="98" class="gw-sym"/>
+                                <use href="#gw-gnd" x="498" y="43" class="gw-sym"/><line x1="498" y1="33" x2="498" y2="43" class="gw-sym"/>
+                                <use href="#gw-gnd" x="558" y="668" class="gw-sym"/><line x1="558" y1="658" x2="558" y2="668" class="gw-sym"/>
+                                <text x="186" y="508" class="gw-pin gw-end">5V</text><text x="186" y="533" class="gw-pin gw-end">GND</text>
+                            </g>
+                            <!-- parts -->
+                            <g class="gw-p" data-p="arduino" tabindex="0" role="button" aria-label="Arduino Uno">
+                                <rect x="8" y="8" width="140" height="600" rx="6"/>
+                                <text x="140" y="48" class="gw-pin gw-end">D9</text><text x="140" y="88" class="gw-pin gw-end">GND</text>
+                                <text x="140" y="268" class="gw-pin gw-end">5V</text><text x="140" y="293" class="gw-pin gw-end">GND</text>
+                                <text x="140" y="318" class="gw-pin gw-end">A5</text><text x="140" y="343" class="gw-pin gw-end">A4</text>
+                                <text x="140" y="558" class="gw-pin gw-end">D5</text><text x="140" y="583" class="gw-pin gw-end">D4</text>
+                                <text x="74" y="420" class="gw-t">Arduino Uno</text><text x="74" y="438" class="gw-s">USB to laptop</text>
+                            </g>
+                            <g class="gw-p" data-p="hw548" tabindex="0" role="button" aria-label="HW-548 MOSFET board">
+                                <rect x="228" y="8" width="150" height="180" rx="6"/>
+                                <text x="236" y="48" class="gw-pin">IN</text><text x="236" y="88" class="gw-pin">GND</text>
+                                <text x="370" y="33" class="gw-pin gw-end">DC&#8722;</text><text x="370" y="78" class="gw-pin gw-end">DC+</text>
+                                <text x="370" y="123" class="gw-pin gw-end">OUT&#8722;</text><text x="370" y="168" class="gw-pin gw-end">OUT+</text>
+                                <text x="282" y="122" class="gw-t">HW-548</text><text x="282" y="139" class="gw-s">MOSFET board</text>
+                            </g>
+                            <g class="gw-p" data-p="supply" tabindex="0" role="button" aria-label="Power supply">
+                                <rect x="528" y="8" width="128" height="90" rx="6"/>
+                                <text x="538" y="33" class="gw-pin">&#8722;</text><text x="538" y="78" class="gw-pin">+</text>
+                                <text x="596" y="48" class="gw-t" id="gw-sup-t">12 V battery</text><text x="596" y="66" class="gw-s" id="gw-sup-s">lead-acid</text>
+                            </g>
+                            <g class="gw-p" data-p="fuse" tabindex="0" role="button" aria-label="Fuse F1">
+                                <rect x="438" y="70" width="40" height="16" rx="4" class="gw-comp"/><line x1="438" y1="78" x2="478" y2="78" class="gw-sym"/>
+                                <text x="458" y="102" class="gw-s">F1 10 A</text>
+                            </g>
+                            <g class="gw-p gw-opt-c1" data-p="c1" tabindex="0" role="button" aria-label="Capacitor C1">
+                                <rect x="394" y="36" width="28" height="40" class="gw-hit"/>
+                                <line x1="408" y1="33" x2="408" y2="50" class="gw-sym"/><line x1="396" y1="50" x2="420" y2="50" class="gw-sym gw-w3"/>
+                                <path d="M396,60 Q408,52 420,60" class="gw-sym gw-w3" fill="none"/><line x1="408" y1="57" x2="408" y2="78" class="gw-sym"/>
+                                <text x="426" y="56" class="gw-s gw-start">C1</text>
+                            </g>
+                            <g class="gw-p gw-opt-d1" data-p="d1" tabindex="0" role="button" aria-label="Diode D1">
+                                <rect x="394" y="126" width="28" height="40" class="gw-hit"/>
+                                <line x1="408" y1="123" x2="408" y2="136" class="gw-sym"/><path d="M398,136 H418 L408,152 Z" class="gw-sym gw-fill"/>
+                                <line x1="398" y1="153" x2="418" y2="153" class="gw-sym gw-w3"/><line x1="408" y1="153" x2="408" y2="168" class="gw-sym"/>
+                                <text x="426" y="146" class="gw-s gw-start">D1</text>
+                            </g>
+                            <g class="gw-p" data-p="s1" tabindex="0" role="button" aria-label="Sensor 1, INA219">
+                                <rect x="228" y="223" width="150" height="135" rx="6"/>
+                                <text x="303" y="241" class="gw-t">Sensor 1 &#183; INA219</text>
+                                <text x="236" y="268" class="gw-pin">VCC</text><text x="236" y="293" class="gw-pin">GND</text><text x="236" y="318" class="gw-pin">SCL</text><text x="236" y="343" class="gw-pin">SDA</text>
+                                <text x="370" y="268" class="gw-pin gw-end">Vin+</text><text x="370" y="343" class="gw-pin gw-end">Vin&#8722;</text>
+                                <text x="370" y="306" class="gw-s gw-end" id="gw-rs1">RS1 0.01 &#937;</text>
+                            </g>
+                            <g class="gw-p" data-p="m1" tabindex="0" role="button" aria-label="Motor 1, driver">
+                                <rect x="528" y="298" width="110" height="90" rx="6"/>
+                                <text x="538" y="343" class="gw-pin">+</text><text x="626" y="314" class="gw-pin gw-end">&#8722;</text>
+                                <text x="590" y="356" class="gw-t">Motor 1</text><text x="590" y="374" class="gw-s">driver</text>
+                            </g>
+                            <g class="gw-p gw-opt-c2" data-p="c2" tabindex="0" role="button" aria-label="Capacitor C2">
+                                <rect x="570" y="404" width="30" height="28" class="gw-hit"/>
+                                <line x1="580" y1="406" x2="580" y2="430" class="gw-sym gw-w3"/><line x1="590" y1="406" x2="590" y2="430" class="gw-sym gw-w3"/>
+                                <text x="585" y="448" class="gw-s">C2 0.1 &#181;F</text>
+                            </g>
+                            <g class="gw-p" data-p="s2" tabindex="0" role="button" aria-label="Sensor 2, INA219">
+                                <rect x="228" y="463" width="150" height="135" rx="6"/>
+                                <text x="303" y="481" class="gw-t">Sensor 2 &#183; INA219</text>
+                                <text x="236" y="508" class="gw-pin">VCC</text><text x="236" y="533" class="gw-pin">GND</text><text x="236" y="558" class="gw-pin">SCL</text><text x="236" y="583" class="gw-pin">SDA</text>
+                                <text x="370" y="508" class="gw-pin gw-end">Vin+</text><text x="370" y="583" class="gw-pin gw-end">Vin&#8722;</text>
+                            </g>
+                            <g class="gw-p" data-p="m2" tabindex="0" role="button" aria-label="Motor 2, generator">
+                                <rect x="528" y="468" width="110" height="90" rx="6"/>
+                                <text x="538" y="508" class="gw-pin">+</text><text x="626" y="546" class="gw-pin gw-end">&#8722;</text>
+                                <text x="590" y="518" class="gw-t">Motor 2</text><text x="590" y="536" class="gw-s">generator</text>
+                            </g>
+                            <g class="gw-p" data-p="bulb" tabindex="0" role="button" aria-label="Bulb load">
+                                <circle cx="458" cy="658" r="17" class="gw-bulb"/>
+                                <line x1="446" y1="646" x2="470" y2="670" class="gw-sym"/><line x1="470" y1="646" x2="446" y2="670" class="gw-sym"/>
+                                <text x="458" y="692" class="gw-s" id="gw-bulb-s">Bulb 12 V 21/5 W</text>
+                            </g>
+                            <!-- legend -->
+                            <g class="gw-leg" transform="translate(8,712)">
+                                <line x1="0" y1="0" x2="22" y2="0" stroke="#e04a44"/><text x="27" y="0" id="gw-leg-pwr">12 V power</text>
+                                <line x1="120" y1="0" x2="142" y2="0" stroke="#e8743a"/><text x="147" y="0">generator loop</text>
+                                <line x1="262" y1="0" x2="284" y2="0" stroke="#8d8580"/><text x="289" y="0">return / ground</text>
+                                <line x1="400" y1="0" x2="422" y2="0" stroke="#4a9ae8"/><text x="427" y="0">PWM</text>
+                                <line x1="470" y1="0" x2="492" y2="0" stroke="#2fb486"/><text x="497" y="0">SCL</text>
+                                <line x1="540" y1="0" x2="562" y2="0" stroke="#9a8cf0"/><text x="567" y="0">SDA</text>
+                                <line x1="606" y1="0" x2="628" y2="0" stroke="#d08a2a"/><text x="633" y="0">5 V</text>
+                            </g>
+                        </svg>
+                        <div class="mt-3 rounded-md border border-line p-3 min-h-[86px]" aria-live="polite">
+                            <p class="font-mono text-sm text-accent-ink" id="gw-it">Click a part or a wire</p>
+                            <p class="text-dim text-sm leading-relaxed mt-1" id="gw-id">All ground symbols are one point. Parts drawn faint in the final build are in the design but not in the final code's wiring list.</p>
+                        </div>
+                    </div>
+                    <p class="font-mono text-xs text-dim mt-2 max-w-[680px]">Sensor 2 shares Sensor 1's I&sup2;C address, so it runs on its own software bus on D4/D5.</p>
+                    <script>
+                    (function () {
+                        var root = document.getElementById('gw'), svg = document.getElementById('gw-svg');
+                        if (!root || !svg) return;
+                        var ver = 'design';
+                        var LINKS = {
+                            arduino: ['n-pwm', 'n-sgnd', 'n-5v1', 'n-gnd1', 'n-scl1', 'n-sda1', 'n-5v2', 'n-gnd2', 'n-scl2', 'n-sda2'],
+                            hw548: ['n-pwm', 'n-sgnd', 'n-dcm', 'n-dcp', 'n-outp', 'n-outm'],
+                            supply: ['n-dcm', 'n-dcp'], fuse: ['n-dcp'], c1: ['n-dcm', 'n-dcp'], d1: ['n-outp', 'n-outm'],
+                            s1: ['n-5v1', 'n-gnd1', 'n-scl1', 'n-sda1', 'n-outp', 'n-m1p'],
+                            m1: ['n-m1p', 'n-outm', 'n-c2'], c2: ['n-c2'],
+                            s2: ['n-5v2', 'n-gnd2', 'n-scl2', 'n-sda2', 'n-g1', 'n-g2'],
+                            m2: ['n-g1', 'n-g2'], bulb: ['n-g2']
+                        };
+                        var PART = {
+                            arduino: ['Arduino Uno', 'Runs the 50 Hz control loop. Reads both sensors over I²C, works out torque, speed and tooth stress, and sets the PWM duty on D9. Sends one CSV line to the laptop each loop.',
+                                'Runs the 50 Hz control loop and sets the PWM on D9. Each loop it sends a CSV line to the laptop, where the live-graphs page plots speed, torque, current and efficiency and saves the run as an Excel file.'],
+                            hw548: ['HW-548 MOSFET board', 'A P-channel IRF5305S switches the motor\'s positive side and a PC817 optocoupler isolates it from the Arduino. The PWM on D9 sets the average motor voltage. It can cut power but cannot brake.',
+                                'Switches Motor 1\'s positive side with a P-channel IRF5305S, isolated by a PC817 optocoupler. Rated 5 A without a heatsink, so the bench supply\'s current knob is set to 4.5 A. It can cut power but cannot brake.'],
+                            supply: ['12 V lead-acid battery', 'Modelled as 12.6 V with 0.03 Ω internal resistance. The supply trip stops the motor if it reads below 11 V at full PWM.',
+                                '6 V / 5 A bench supply', 'Current knob at 4.5 A, just under the HW-548 rating. The supply trip moved to 5 V, since 11 V would trip at once on 6 V.'],
+                            fuse: ['F1, 10 A slow-blow fuse', 'On the positive lead, the last protection if the code or the switch fails.', 'Kept in the final build, between the supply\'s positive lead and DC+.'],
+                            c1: ['C1, 1000 µF capacitor', 'Bulk capacitor across the supply, to absorb the PWM current ripple.', 'In the design, but not in the final code\'s wiring list.'],
+                            d1: ['D1, MBR3045 Schottky diode', 'Freewheel diode across the switched output. It carries the motor current while the MOSFET is off, so the PWM averages smoothly.', 'In the design, but not in the final code\'s wiring list.'],
+                            s1: ['Sensor 1, INA219 at 0x40', 'Measures Motor 1 current I₁ and voltage V₁ on A4/A5. Torque is estimated as T₁ = K(I₁ − I₀). The shunt was changed to 0.01 Ω because the stock 0.1 Ω part reads only ±3.2 A and the design needed 4.5 A.',
+                                'Measures Motor 1 current I₁ and voltage V₁ on A4/A5; torque is estimated as T₁ = K(I₁ − I₀). Back on the stock 0.1 Ω shunt (±3.2 A): with K = 0.0316 the 0.03 N·m setpoint needs only about 2.2 A, and the bench stop is at 0.7 A.'],
+                            m1: ['Motor 1, 775 DC motor (driver)', 'Drives the input gear. The report used K = 0.009 N·m/A, the only data-sheet value that passed its energy check.',
+                                'Drives the input gear. The fitted motor is the 3,000 rpm 775, so the code uses K = 0.0316 N·m/A. The rig\'s free-run current, I₀ = 0.29 A on the 6 V supply, was measured on Dec 9.'],
+                            c2: ['C2, 0.1 µF capacitor', 'Across the motor terminals, to cut brush noise before it reaches the sensor.', 'In the design, but not in the final code\'s wiring list.'],
+                            s2: ['Sensor 2, INA219 on D4/D5', 'Same address as Sensor 1, so it gets its own software I²C bus. Measures Motor 2\'s voltage and current, which give the shaft speed: ω = (V₂ + I₂R)/K.',
+                                'Runs on its own software I²C bus on D4/D5. Measures Motor 2\'s voltage and current: shaft speed ω = (V₂ + I₂R)/K, output torque T₂ = K·I₂ and gear efficiency η = T₂/T₁.'],
+                            m2: ['Motor 2, 775 DC motor (generator)', 'Coupled 1:1 through the gears, so its voltage tells the shaft speed. Putting a load on it loads the gears.', 'Coupled 1:1 through the gears, so its voltage gives the shaft speed. Its + lead must read positive while the gears turn.'],
+                            bulb: ['Bulb, 12 V 21/5 W', 'About 7 Ω hot. A light electrical load on the generator: in the model it raises the torque to only 0.020 N·m.',
+                                'Connected by hand. The code sees it as soon as the generator current I₂ passes 0.05 A, and the live graphs shade that time.']
+                        };
+                        var NET = {
+                            pwm: ['PWM signal', 'D9 to the HW-548 input. Duty 0–255 sets the average motor voltage.'],
+                            sgnd: ['Signal ground', 'Arduino GND to the HW-548 signal ground. One common ground for the whole rig.'],
+                            '5v': ['5 V logic supply', 'Both INA219 boards run from the Arduino 5 V pin.'],
+                            lgnd: ['Logic ground', 'Sensor grounds, joined to the same common ground point.'],
+                            scl1: ['I²C clock, bus 1', 'A5 to Sensor 1 SCL (hardware I²C).'], sda1: ['I²C data, bus 1', 'A4 to Sensor 1 SDA (hardware I²C).'],
+                            scl2: ['I²C clock, bus 2', 'D5 to Sensor 2 SCL (software I²C).'], sda2: ['I²C data, bus 2', 'D4 to Sensor 2 SDA (software I²C).'],
+                            dcm: ['Supply negative', 'Supply − to the HW-548 DC− screw, the common ground point.'],
+                            dcp: ['Supply positive', 'Supply + through the 10 A fuse to the HW-548 DC+.'],
+                            outp: ['Switched positive', 'HW-548 OUT+ into Sensor 1\'s shunt. All of Motor 1\'s current passes the shunt here.'],
+                            m1p: ['Motor 1 positive', 'Out of Sensor 1\'s shunt into Motor 1 +.'],
+                            outm: ['Motor 1 return', 'Motor 1 − back to the HW-548 OUT−.'],
+                            c2: ['Noise capacitor branch', 'C2 across Motor 1\'s terminals.'],
+                            g1: ['Generator positive', 'Motor 2 + into Sensor 2\'s shunt.'],
+                            g2: ['Generator load loop', 'Out of Sensor 2\'s shunt, through the bulb, back to Motor 2 −.']
+                        };
+                        var it = document.getElementById('gw-it'), idd = document.getElementById('gw-id');
+                        var opt = ['c1', 'd1', 'c2'];
+                        function clear() {
+                            svg.querySelectorAll('.gw-on').forEach(function (e) { e.classList.remove('gw-on'); });
+                            svg.classList.remove('gw-focus');
+                        }
+                        function lightWires(ids) { svg.classList.add('gw-focus'); ids.forEach(function (id) { var w = document.getElementById(id); if (w) w.classList.add('gw-on'); }); }
+                        function showPart(p, node) {
+                            clear(); node.classList.add('gw-on'); lightWires(LINKS[p] || []);
+                            var d = PART[p], built = ver === 'built';
+                            if (p === 'supply') { it.textContent = built ? d[2] : d[0]; idd.textContent = built ? d[3] : d[1]; return; }
+                            it.textContent = d[0] + (built && opt.indexOf(p) >= 0 ? ' (design only)' : '');
+                            idd.textContent = built ? d[2] : d[1];
+                        }
+                        function showNet(w) {
+                            var n = w.getAttribute('data-n'); clear();
+                            lightWires(Array.prototype.map.call(svg.querySelectorAll('[data-n="' + n + '"]'), function (e) { return e.id; }));
+                            var d = NET[n]; it.textContent = d[0]; idd.textContent = d[1];
+                            if (ver === 'built' && n === 'c2') idd.textContent += ' In the design, but not in the final code\'s wiring list.';
+                        }
+                        svg.querySelectorAll('.gw-p').forEach(function (node) {
+                            var p = node.getAttribute('data-p');
+                            node.addEventListener('click', function (e) { e.stopPropagation(); showPart(p, node); });
+                            node.addEventListener('focus', function () { showPart(p, node); });
+                            node.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); showPart(p, node); } });
+                        });
+                        svg.querySelectorAll('.gw-w').forEach(function (w) {
+                            w.addEventListener('click', function (e) { e.stopPropagation(); showNet(w); });
+                        });
+                        svg.addEventListener('click', function () { clear(); it.textContent = 'Click a part or a wire'; idd.textContent = 'All ground symbols are one point. Parts drawn faint in the final build are in the design but not in the final code\'s wiring list.'; });
+                        function setVer(v) {
+                            ver = v; var b = v === 'built';
+                            root.querySelectorAll('.gw-tab').forEach(function (t) { t.setAttribute('aria-pressed', t.getAttribute('data-v') === v ? 'true' : 'false'); });
+                            svg.classList.toggle('gw-built', b);
+                            document.getElementById('gw-sup-t').textContent = b ? '6 V supply' : '12 V battery';
+                            document.getElementById('gw-sup-s').textContent = b ? 'bench, 4.5 A limit' : 'lead-acid';
+                            document.getElementById('gw-rs1').textContent = b ? 'RS1 0.1 Ω' : 'RS1 0.01 Ω';
+                            document.getElementById('gw-bulb-s').textContent = b ? 'Bulb, switched by hand' : 'Bulb 12 V 21/5 W';
+                            document.getElementById('gw-leg-pwr').textContent = b ? '6 V power' : '12 V power';
+                            var on = svg.querySelector('.gw-p.gw-on');
+                            if (on) showPart(on.getAttribute('data-p'), on);
+                        }
+                        root.querySelectorAll('.gw-tab').forEach(function (t) { t.addEventListener('click', function () { setVer(t.getAttribute('data-v')); }); });
+                    })();
+                    </script>
+                </section>
+
+                <section>
+                    <h2 class="section-label mb-4">The Model</h2>
+                    <p class="text-dim leading-relaxed max-w-[680px] mb-5">
+                        Our Scilab simulation report models Motor 1 from armature voltage to torque. The gears and
+                        Motor 2 are reflected onto the motor shaft, and the generator's electrical load shows up as
+                        extra damping.
+                    </p>
+                    <div class="card p-5 max-w-[680px] mb-5 space-y-1">
+                        <div class="eq-row"><div class="tex" data-d="1">V_a(s) = R_a I_a(s) + L_a s\,I_a(s) + K_e\,\omega_m(s)</div><span class="eq-no">(1)</span></div>
+                        <div class="eq-row"><div class="tex" data-d="1">T_m(s) = K_t\,I_a(s)</div><span class="eq-no">(2)</span></div>
+                        <div class="eq-row"><div class="tex" data-d="1">J_m = J_1 + J_2\left(\tfrac{N_1}{N_2}\right)^{2},\qquad D_m = D_1 + \left(D_2 + D_{gen}\right)\left(\tfrac{N_1}{N_2}\right)^{2},\qquad D_{gen} = \frac{K_t K_e}{R_g + R_L}</div><span class="eq-no"></span></div>
+                        <div class="eq-row"><div class="tex" data-d="1">\omega_m(s) = \frac{T_m(s)}{J_m s + D_m}</div><span class="eq-no">(3)</span></div>
+                        <div class="eq-row"><div class="tex" data-d="1">G_p(s) = \frac{T_m(s)}{V_a(s)} = \frac{K_t\left(J_m s + D_m\right)}{L_a J_m s^{2} + \left(R_a J_m + L_a D_m\right)s + \left(R_a D_m + K_t K_e\right)}</div><span class="eq-no">(4)</span></div>
+                        <div class="eq-row"><div class="tex" data-d="1">G_p(s) = \frac{45s + 120}{s^{2} + 2752.7s + 14083.3}</div><span class="eq-no">(5)</span></div>
+                        <p class="text-dim text-sm leading-relaxed pt-2">With the second-order form <span class="tex">G_p(s) = \frac{b_1 s + b_0}{s^2 + a_1 s + a_0}</span>, the report reads the response straight off the coefficients:</p>
+                        <div class="eq-row"><div class="tex" data-d="1">\omega_n = \sqrt{a_0},\qquad \zeta = \frac{a_1}{2\omega_n},\qquad y_{ss} = \frac{b_0}{a_0},\qquad e_{ss} = 1 - y_{ss},\qquad t_s \approx \frac{4}{\lvert s_1 \rvert}</div><span class="eq-no"></span></div>
+                        <p class="text-dim text-sm leading-relaxed pt-2">The plant is heavily overdamped (&zeta; = 11.6) and passes only 0.9% of a step, so a PI controller closes the loop:</p>
+                        <div class="eq-row"><div class="tex" data-d="1">C(s) = K_p + \frac{K_i}{s} = \frac{K_p s + K_i}{s},\qquad T(s) = \frac{C(s)\,G_p(s)}{1 + C(s)\,G_p(s)}</div><span class="eq-no"></span></div>
+                    </div>
+                    <p class="text-dim leading-relaxed max-w-[680px] mb-5">
+                        Move the gains or the motor parameters and the transfer functions, poles and step response
+                        update together. The defaults are the report's values and reproduce its Scilab results.
+                    </p>
+                    <div class="card p-5 max-w-[680px]" id="pi-tool">
+                        <div class="flex flex-wrap gap-4 mb-4 text-sm">
+                            <label class="flex items-center gap-2"><input type="radio" name="pi-mode" value="cl" checked /> Closed loop with PI</label>
+                            <label class="flex items-center gap-2"><input type="radio" name="pi-mode" value="ol" /> Open loop (1&nbsp;V step)</label>
+                        </div>
+                        <div class="grid sm:grid-cols-2 gap-x-6 gap-y-3 mb-3 text-sm">
+                            <label class="block"><span class="text-dim">K<sub>p</sub> = <span id="pi-kp-v" class="font-mono text-accent-ink"></span></span>
+                                <input id="pi-kp" class="rng" type="range" min="0" max="200" step="1" value="40" /></label>
+                            <label class="block"><span class="text-dim">K<sub>i</sub> = <span id="pi-ki-v" class="font-mono text-accent-ink"></span></span>
+                                <input id="pi-ki" class="rng" type="range" min="0" max="10000" step="50" value="2500" /></label>
+                        </div>
+                        <details class="mb-4 text-sm" id="pi-plant">
+                            <summary class="cursor-pointer text-dim font-mono text-xs">Motor parameters</summary>
+                            <div class="grid sm:grid-cols-2 gap-x-6 gap-y-3 mt-3">
+                                <label class="block"><span class="text-dim">K<sub>t</sub> = K<sub>e</sub> = <span id="pi-K-v" class="font-mono text-accent-ink"></span> N&middot;m/A</span>
+                                    <input id="pi-K" class="rng" type="range" min="0.005" max="0.04" step="0.0001" value="0.009" /></label>
+                                <label class="block"><span class="text-dim">R<sub>a</sub> = <span id="pi-Ra-v" class="font-mono text-accent-ink"></span> &Omega;</span>
+                                    <input id="pi-Ra" class="rng" type="range" min="0.1" max="2" step="0.01" value="0.55" /></label>
+                                <label class="block"><span class="text-dim">L<sub>a</sub> = <span id="pi-La-v" class="font-mono text-accent-ink"></span> mH</span>
+                                    <input id="pi-La" class="rng" type="range" min="0.05" max="1" step="0.01" value="0.2" /></label>
+                                <label class="block"><span class="text-dim">J<sub>m</sub> = <span id="pi-Jm-v" class="font-mono text-accent-ink"></span> &times;10&#8315;&#8309; kg&middot;m&sup2;</span>
+                                    <input id="pi-Jm" class="rng" type="range" min="1" max="20" step="0.1" value="6" /></label>
+                                <label class="block"><span class="text-dim">D<sub>m</sub> = <span id="pi-Dm-v" class="font-mono text-accent-ink"></span> &times;10&#8315;&#8308; N&middot;m&middot;s/rad</span>
+                                    <input id="pi-Dm" class="rng" type="range" min="0.2" max="5" step="0.05" value="1.6" /></label>
+                                <div class="flex flex-wrap items-end gap-2">
+                                    <button type="button" class="lg-btn" data-k="0.009">K = 0.009 (report)</button>
+                                    <button type="button" class="lg-btn" data-k="0.0316">K = 0.0316 (fitted motor)</button>
+                                </div>
+                            </div>
+                        </details>
+                        <div class="rounded-md overflow-hidden border border-line">
+                            <canvas id="pi-plot" width="640" height="300" class="w-full h-auto block" role="img" aria-label="Step response plot"></canvas>
+                        </div>
+                        <div class="mt-4 space-y-1 text-sm">
+                            <div class="tex" id="pi-tf-g" data-d="1"></div>
+                            <div class="tex" id="pi-tf-t" data-d="1"></div>
+                            <div class="tex" id="pi-poles" data-d="1"></div>
+                        </div>
+                        <div class="overflow-x-auto mt-3">
+                            <table class="tbl" id="pi-tbl"></table>
+                        </div>
+                        <button id="pi-reset" type="button" class="mt-4 text-sm font-mono text-accent-ink hover:underline">&#8634; Back to the report's values</button>
+                    </div>
+                    <p class="font-mono text-xs text-dim mt-2 max-w-[680px]">Solved in your browser with RK4 over 0.8&nbsp;s, as in the report. Settling time uses a 2% band. The integral term takes the error to zero in the long run; a slow closed-loop pole next to the plant zero leaves the small tail the report measured at 0.8&nbsp;s.</p>
+                </section>
+
+                <section>
+                    <h2 class="section-label mb-4">Live Rig Model</h2>
+                    <p class="text-dim leading-relaxed max-w-[680px] mb-5">
+                        Before the hardware ran, the whole rig was modelled in Python at a 0.1&nbsp;ms step: battery,
+                        averaged PWM with the freewheel diode, both motors with friction, the load, and the sensor
+                        averaging, with a line-by-line copy of the Arduino loop as the controller. This is that model,
+                        rebuilt to run in your browser, plotted like the rig's own live-graphs page. Pick a test from
+                        the report, then change the setpoint or the governor gain and watch the controller respond.
+                    </p>
+                    <div class="card p-4 max-w-[680px]" id="lg">
+                        <div class="flex flex-wrap gap-2 mb-3" role="group" aria-label="Test">
+                            <button type="button" class="lg-btn" data-s="free" aria-pressed="false">A &middot; Free run</button>
+                            <button type="button" class="lg-btn" data-s="brake" aria-pressed="true">B &middot; Hand brake</button>
+                            <button type="button" class="lg-btn" data-s="gen" aria-pressed="false">C &middot; Generator load</button>
+                            <button type="button" class="lg-btn" data-s="bulb" aria-pressed="false">C2 &middot; Bulb</button>
+                            <button type="button" class="lg-btn" data-s="jam" aria-pressed="false">D &middot; Gear jam</button>
+                        </div>
+                        <p class="text-dim text-sm mb-3" id="lg-desc"></p>
+                        <div class="grid sm:grid-cols-2 gap-x-6 gap-y-3 mb-3 text-sm">
+                            <label class="block"><span class="text-dim">Torque setpoint T<sub>set</sub> = <span id="lg-tset-v" class="font-mono text-accent-ink"></span> N&middot;m</span>
+                                <input id="lg-tset" class="rng" type="range" min="0.01" max="0.06" step="0.005" value="0.03" /></label>
+                            <label class="block"><span class="text-dim">Governor gain K<sub>IV</sub> = <span id="lg-kiv-v" class="font-mono text-accent-ink"></span></span>
+                                <input id="lg-kiv" class="rng" type="range" min="100" max="6000" step="100" value="2400" /></label>
+                            <label class="block"><span class="text-dim">Speed command = <span id="lg-cmd-v" class="font-mono text-accent-ink"></span> / 255</span>
+                                <input id="lg-cmd" class="rng" type="range" min="60" max="255" step="5" value="200" /></label>
+                            <label class="block" id="lg-brake-w"><span class="text-dim">Brake torque = <span id="lg-brake-v" class="font-mono text-accent-ink"></span> N&middot;m</span>
+                                <input id="lg-brake" class="rng" type="range" min="0.005" max="0.06" step="0.005" value="0.03" /></label>
+                            <label class="block" id="lg-rl-w"><span class="text-dim">Load resistance = <span id="lg-rl-v" class="font-mono text-accent-ink"></span> &Omega;</span>
+                                <input id="lg-rl" class="rng" type="range" min="0.5" max="10" step="0.5" value="2" /></label>
+                        </div>
+                        <div class="flex flex-wrap items-center gap-3 mb-3">
+                            <button type="button" class="lg-btn primary" id="lg-play">&#9654; Play</button>
+                            <span class="font-mono text-xs text-dim" id="lg-time">t = 0.0 s</span>
+                            <span class="font-mono text-xs px-2 py-0.5 rounded border border-line" id="lg-state">RUN</span>
+                            <button type="button" class="font-mono text-xs text-accent-ink hover:underline ml-auto" id="lg-reset">&#8634; Report settings</button>
+                        </div>
+                        <div class="grid sm:grid-cols-2 gap-3">
+                            <canvas id="lg-c1" width="420" height="230" class="w-full h-auto block rounded-md border border-line" role="img" aria-label="Speed in rpm against time"></canvas>
+                            <canvas id="lg-c2" width="420" height="230" class="w-full h-auto block rounded-md border border-line" role="img" aria-label="Torque against time"></canvas>
+                            <canvas id="lg-c3" width="420" height="230" class="w-full h-auto block rounded-md border border-line" role="img" aria-label="Motor current against time"></canvas>
+                            <canvas id="lg-c4" width="420" height="230" class="w-full h-auto block rounded-md border border-line" role="img" aria-label="PWM duty against time"></canvas>
+                        </div>
+                        <div class="overflow-x-auto mt-4"><table class="tbl" id="lg-tbl"></table></div>
+                    </div>
+                    <p class="font-mono text-xs text-dim mt-2 max-w-[680px]">Simulation, not measurement. Report constants: 12.6&nbsp;V battery with 0.03&nbsp;&Omega;, K = 0.009&nbsp;N&middot;m/A, I&#8320; = 1.2&nbsp;A, R = 0.55&nbsp;&Omega;, L = 0.2&nbsp;mH, J = 6&times;10&#8315;&#8309;&nbsp;kg&middot;m&sup2;, trips at 6&nbsp;A held 200&nbsp;ms. Shaded: load applied. The rebuild lands within about 5% of the report's numbers.</p>
+                    <details class="mt-6 max-w-[680px]">
+                        <summary class="cursor-pointer font-mono text-xs text-dim">Figures from the report</summary>
+                        <figure class="mt-4 mb-6">
+                            <div class="rounded-md overflow-hidden border border-line bg-white">
+                                <img src="../assets/gear-test-brake.png" alt="Simulated hand-brake test from the report: torque held at the 0.03 N·m setpoint while speed and PWM drop" class="w-full h-auto object-contain" width="1075" height="830" loading="lazy" />
+                            </div>
+                            <figcaption class="font-mono text-xs text-dim mt-2">Test B in the report (simulated).</figcaption>
+                        </figure>
+                        <figure>
+                            <div class="rounded-md overflow-hidden border border-line bg-white">
+                                <img src="../assets/gear-test-jam.png" alt="Simulated gear jam from the report: current passes the 6 A trip level and PWM drops to zero at 5.34 s" class="w-full h-auto object-contain" width="1084" height="600" loading="lazy" />
+                            </div>
+                            <figcaption class="font-mono text-xs text-dim mt-2">Test D in the report (simulated).</figcaption>
+                        </figure>
+                    </details>
+                    <figure class="mt-6 max-w-[680px]">
+                        <div class="rounded-md overflow-hidden border border-line bg-white">
+                            <img src="../assets/gear-controller-v6-v7.png"
+                                alt="Simulated comparison: the first PI controller settles 15 to 19 percent above setpoint, the integral governor holds it"
+                                class="w-full h-auto object-contain" width="1224" height="491" loading="lazy" />
+                        </div>
+                        <figcaption class="font-mono text-xs text-dim mt-2">Why the controller changed (simulated, earlier constants). Version 6 settled 15&ndash;19% high with a limit cycle; the integral governor holds the setpoint.</figcaption>
+                    </figure>
+                </section>
+
+                <section>
+                    <h2 class="section-label mb-4">From Simulation to Bench</h2>
+                    <p class="text-dim leading-relaxed max-w-[680px] mb-5">
+                        The report describes version 8 of the controller. Building the rig took fifteen more versions.
+                        The biggest change came first: the motor we fitted was the 3,000&nbsp;rpm 775, not the
+                        12,000&nbsp;rpm one on the data sheet the report used, so the motor constant, the shunt and the
+                        governor gain all moved. The rig then ran on the lab's 6&nbsp;V bench supply.
+                    </p>
+                    <div class="card p-0 max-w-[680px] overflow-x-auto mb-5">
+                        <table class="tbl">
+                            <thead><tr><th>What</th><th>Report (v8)</th><th>Final code (v23)</th><th>Why</th></tr></thead>
+                            <tbody>
+                                <tr><td>Motor constant K</td><td class="num">0.009 N&middot;m/A</td><td class="num text-accent-ink">0.0316 N&middot;m/A</td><td class="text-dim">The 3,000 rpm 775 was fitted (v9)</td></tr>
+                                <tr><td>Supply</td><td class="num">12 V battery</td><td class="num text-accent-ink">6 V / 5 A bench, knob 4.5 A</td><td class="text-dim">Lab supply, kept under the HW-548's 5 A rating (v12)</td></tr>
+                                <tr><td>Sensor 1 shunt</td><td class="num">0.01 &Omega;</td><td class="num text-accent-ink">0.1 &Omega; (stock)</td><td class="text-dim">The setpoint now needs only about 2.2 A (v9)</td></tr>
+                                <tr><td>Stress limit &sigma;<sub>safe</sub></td><td class="num">11.7 MPa</td><td class="num text-accent-ink">8.3 MPa</td><td class="text-dim">Gears printed at about 40% infill (v9)</td></tr>
+                                <tr><td>Governor gain K<sub>IV</sub></td><td class="num">2400</td><td class="num text-accent-ink">700</td><td class="text-dim">Loop gain scales with K (v9)</td></tr>
+                                <tr><td>Free-run current I&#8320;</td><td class="num">1.2 A, assumed</td><td class="num text-accent-ink">0.29 A, measured</td><td class="text-dim">Read on the rig on Dec 9 (v16)</td></tr>
+                                <tr><td>Current stop</td><td class="num">6 A, held 200 ms</td><td class="num text-accent-ink">0.7 A, held 60 ms</td><td class="text-dim">Stops as soon as a hand holds the gear (v16, v18)</td></tr>
+                                <tr><td>Slew limit</td><td class="num">&plusmn;5 per step</td><td class="num text-accent-ink">Rising only</td><td class="text-dim">Power drops at once on overload (v11)</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="grid sm:grid-cols-2 gap-4 max-w-[680px]">
+                        <div class="card p-5">
+                            <h3 class="font-heading font-bold mb-2">Restart on its own</h3>
+                            <p class="text-dim text-sm leading-relaxed">After a current stop the gears coast, then the code gives a gentle 0.3&nbsp;s test push every 0.5&nbsp;s. Once the gear turns freely for 2&nbsp;s it restarts with a soft start. Three held pushes in a row lock it out until a manual reset (v19, v21).</p>
+                        </div>
+                        <div class="card p-5">
+                            <h3 class="font-heading font-bold mb-2">Fatigue counter</h3>
+                            <p class="text-dim text-sm leading-relaxed">Load cycles are counted from the measured speed and summed with Miner's rule on an assumed PETG S&ndash;N curve. From 80% of life used, the torque limit is lowered instead of stopping. The demo uses a fast constant so the counter visibly moves (v10, v13, v20).</p>
+                        </div>
+                        <div class="card p-5">
+                            <h3 class="font-heading font-bold mb-2">Output torque and efficiency</h3>
+                            <p class="text-dim text-sm leading-relaxed">Sensor 2 on the generator gives the real shaft speed, the output torque T&#8322; = K&middot;I&#8322; and the gear efficiency &eta; = T&#8322;/T&#8321;. The bulb is switched by hand and detected from the generator current (v22, v23).</p>
+                        </div>
+                        <div class="card p-5">
+                            <h3 class="font-heading font-bold mb-2">Live graphs and logs</h3>
+                            <p class="text-dim text-sm leading-relaxed">A browser page reads the Arduino over Web Serial and plots speed, torque, current and efficiency as the rig runs, with the limit lines drawn in. Each run saves as an Excel file with native charts (v17).</p>
+                        </div>
+                    </div>
+                </section>
+
+                <section>
+                    <h2 class="section-label mb-4">Honest Limits</h2>
+                    <div class="space-y-5 max-w-[680px]">
+                        <div class="card p-5">
+                            <h3 class="font-heading font-bold mb-2">The report used the wrong data sheet</h3>
+                            <p class="text-dim text-sm leading-relaxed">
+                                The report's 775 data sheet disagreed with itself: K = 0.0316&nbsp;N&middot;m/A from stall
+                                torque, 0.009&nbsp;N&middot;m/A from no-load speed. An energy check picked 0.009, so the
+                                report's results use it. The motor we fitted was the 3,000&nbsp;rpm 775, where 0.0316 matches
+                                the speed, so the final code uses 0.0316. The report had already checked that case: peak
+                                stress stays at 2.3&nbsp;MPa.
+                            </p>
+                        </div>
+                        <div class="card p-5">
+                            <h3 class="font-heading font-bold mb-2">Torque is still estimated</h3>
+                            <p class="text-dim text-sm leading-relaxed">
+                                There is no torque sensor. The rig's free-run current I&#8320; = 0.29&nbsp;A was measured on
+                                Dec 9, but K is still the data-sheet stall value and R = 0.55&nbsp;&Omega; is an estimate, so
+                                torque and efficiency carry their error. The final code takes measured K and I&#8320; over
+                                serial once a drill test is done.
+                            </p>
+                        </div>
+                        <div class="card p-5">
+                            <h3 class="font-heading font-bold mb-2">The fatigue counter is a demo</h3>
+                            <p class="text-dim text-sm leading-relaxed">
+                                Real fatigue data for printed PETG gears is scarce, so the S&ndash;N curve is an assumption.
+                                The counter also runs with a demo constant so it moves in seconds; the planning value is
+                                one serial command away.
+                            </p>
+                        </div>
+                    </div>
+                </section>
+            </article>
+
+            <!-- Spec sidebar -->
+            <aside class="card p-6">
+                <h2 class="font-mono text-sm font-medium tracking-widest uppercase text-accent-ink mb-4">Specifications</h2>
+                <dl>
+                    <div class="spec-row"><dt>Status</dt><dd>Built and bench-tested</dd></div>
+                    <div class="spec-row"><dt>Context</dt><dd>ENGR 461 System Dynamics &amp; Control</dd></div>
+                    <div class="spec-row"><dt>Team</dt><dd>With Rooz Yousif Yaqoub &amp; Mohammed Sarwar Zrar</dd></div>
+                    <div class="spec-row"><dt>My part</dt><dd>Control-unit document: circuit and control logic</dd></div>
+                    <div class="spec-row"><dt>Controller</dt><dd>Arduino Uno, 50&nbsp;Hz loop</dd></div>
+                    <div class="spec-row"><dt>Switch</dt><dd>HW-548 (IRF5305S, PC817)</dd></div>
+                    <div class="spec-row"><dt>Sensors</dt><dd>2&times; INA219</dd></div>
+                    <div class="spec-row"><dt>Motors</dt><dd>2&times; 775 (3,000&nbsp;rpm)</dd></div>
+                    <div class="spec-row"><dt>Supply</dt><dd>6&nbsp;V / 5&nbsp;A bench (12&nbsp;V battery in the report)</dd></div>
+                    <div class="spec-row"><dt>Gears</dt><dd>31T, module 2, PETG, 1:1</dd></div>
+                    <div class="spec-row"><dt>Setpoint</dt><dd>0.03&nbsp;N&middot;m</dd></div>
+                    <div class="spec-row"><dt>Trips</dt><dd>0.7&nbsp;A stop on the bench &middot; 6&nbsp;A in the report</dd></div>
+                    <div class="spec-row"><dt>Tooth stress</dt><dd>&le;3.5&nbsp;MPa in the report&rsquo;s tests</dd></div>
+                </dl>
+                <div class="flex flex-wrap gap-1.5 mt-5">
+                    <span class="tag">Arduino</span><span class="tag">Control</span><span class="tag">INA219</span><span class="tag">Fusion 360</span><span class="tag">Python</span><span class="tag">Scilab</span>
+                </div>
+                <div class="mt-6 rounded-md overflow-hidden border border-line bg-white p-3">
+                    <img src="../assets/gear-logo.png" alt="Dentician team logo" class="w-full h-auto" width="682" height="296" loading="lazy" />
+                </div>
+            </aside>
+        </div>
+
+        <script>
+// KaTeX helper: renders static .tex blocks and live ones; falls back to the TeX source as text.
+(function () {
+    function render(el) {
+        var src = el.getAttribute('data-src'); if (src === null) { src = el.textContent; el.setAttribute('data-src', src); }
+        if (window.katex) { try { window.katex.render(src, el, { displayMode: el.getAttribute('data-d') === '1', throwOnError: false }); return; } catch (e) { } }
+        el.textContent = src;
+    }
+    window.TX = function (el, src) { if (!el) return; el.setAttribute('data-src', src); render(el); };
+    function all() { document.querySelectorAll('.tex').forEach(render); }
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', all); else all();
+    window.addEventListener('load', all);
+})();
+
+(function () {
+    function polymul(a, b) { var r = new Array(a.length + b.length - 1).fill(0); a.forEach(function (x, i) { b.forEach(function (y, j) { r[i + j] += x * y; }); }); return r; }
+    function polyadd(a, b) { var n = Math.max(a.length, b.length), r = []; for (var i = 0; i < n; i++) r.push((a[a.length - n + i] || 0) + (b[b.length - n + i] || 0)); return r; }
+    function plant(p) { var a = p.La * p.Jm; return { num: [p.K * p.Jm / a, p.K * p.Dm / a], den: [1, (p.Ra * p.Jm + p.La * p.Dm) / a, (p.Ra * p.Dm + p.K * p.K) / a] }; }
+    function closedLoop(G, Kp, Ki) { var N = polymul([Kp, Ki], G.num); return { num: N, den: polyadd(polymul([1, 0], G.den), N) }; }
+    // roots of a polynomial (Durand-Kerner), returns [{re,im}]
+    function roots(c) {
+        var n = c.length - 1, a = c.map(function (x) { return x / c[0]; }), z = [], i, k, it;
+        if (n < 1) return [];
+        var R = 1 + Math.max.apply(null, a.slice(1).map(Math.abs));
+        for (i = 0; i < n; i++) { var th = 2 * Math.PI * i / n + 0.4; z.push([R * Math.cos(th), R * Math.sin(th)]); }
+        function ev(x) { var re = 1, im = 0; for (var j = 1; j <= n; j++) { var r2 = re * x[0] - im * x[1] + a[j], i2 = re * x[1] + im * x[0]; re = r2; im = i2; } return [re, im]; }
+        for (it = 0; it < 500; it++) {
+            var mv = 0;
+            for (i = 0; i < n; i++) {
+                var num = ev(z[i]), dr = 1, di = 0;
+                for (k = 0; k < n; k++) if (k !== i) { var xr = z[i][0] - z[k][0], xi = z[i][1] - z[k][1], t = dr * xr - di * xi; di = dr * xi + di * xr; dr = t; }
+                var den = dr * dr + di * di || 1e-300, qr = (num[0] * dr + num[1] * di) / den, qi = (num[1] * dr - num[0] * di) / den;
+                z[i] = [z[i][0] - qr, z[i][1] - qi]; mv = Math.max(mv, Math.hypot(qr, qi) / (1 + Math.hypot(z[i][0], z[i][1])));
+            }
+            if (mv < 1e-13) break;
+        }
+        return z.map(function (x) { return { re: x[0], im: Math.abs(x[1]) < 1e-6 * (1 + Math.abs(x[0])) ? 0 : x[1] }; }).sort(function (p, q) { return q.re - p.re; });
+    }
+    function step(tf, T, dt) {
+        var d = tf.den.map(function (x) { return x / tf.den[0]; }), n = d.length - 1;
+        var num = tf.num.map(function (x) { return x / tf.den[0]; }); while (num.length < n) num.unshift(0);
+        var b = num.slice().reverse();
+        function f(x) { var dx = new Array(n); for (var i = 0; i < n - 1; i++) dx[i] = x[i + 1]; var s = 1; for (var j = 0; j < n; j++) s -= d[n - j] * x[j]; dx[n - 1] = s; return dx; }
+        function out(x) { var y = 0; for (var i = 0; i < n; i++) y += b[i] * x[i]; return y; }
+        var x = new Array(n).fill(0), ts = [0], ys = [0], N = Math.round(T / dt), every = Math.max(1, Math.round(N / 800));
+        for (var k = 1; k <= N; k++) {
+            var k1 = f(x), k2 = f(x.map(function (v, i) { return v + dt / 2 * k1[i]; })), k3 = f(x.map(function (v, i) { return v + dt / 2 * k2[i]; })), k4 = f(x.map(function (v, i) { return v + dt * k3[i]; }));
+            x = x.map(function (v, i) { return v + dt / 6 * (k1[i] + 2 * k2[i] + 2 * k3[i] + k4[i]); });
+            if (k % every === 0) { ts.push(k * dt); ys.push(out(x)); }
+        }
+        return { t: ts, y: ys };
+    }
+    function metrics(r) {
+        var y = r.y, t = r.t, fin = y[y.length - 1], pk = -Infinity, ts = 0, i;
+        for (i = 0; i < y.length; i++) pk = Math.max(pk, y[i]);
+        for (i = y.length - 1; i >= 0; i--) if (Math.abs(y[i] - fin) > 0.02 * Math.abs(fin)) { ts = t[Math.min(i + 1, t.length - 1)]; break; }
+        return { final: fin, peak: pk, os: Math.max(0, (pk - fin) / Math.abs(fin) * 100), ts: ts };
+    }
+    function tn(x, s) { // number for TeX
+        s = s || 5; if (x === 0) return '0';
+        var ax = Math.abs(x);
+        if (ax >= 1e6 || ax < 1e-3) { var e = Math.floor(Math.log10(ax)), m = x / Math.pow(10, e); return (+m.toPrecision(4)) + '\\times 10^{' + e + '}'; }
+        if (ax >= 1000) return String(+x.toFixed(1));
+        return String(+x.toPrecision(s));
+    }
+    function poly(c, v) { // c: highest power first; leading coefficient shown unless 1
+        var n = c.length - 1, s = '';
+        c.forEach(function (x, i) {
+            var p = n - i; if (x === 0) return;
+            var mag = Math.abs(x), co = (mag === 1 && p > 0) ? '' : tn(mag);
+            var term = co + (p > 1 ? v + '^{' + p + '}' : p === 1 ? v : '');
+            s += (s ? (x < 0 ? ' - ' : ' + ') : (x < 0 ? '-' : '')) + term;
+        });
+        return s || '0';
+    }
+    function cx(z) { return z.im === 0 ? tn(z.re, 5) : tn(z.re, 4) + (z.im > 0 ? ' + ' : ' - ') + tn(Math.abs(z.im), 4) + 'j'; }
+    var $ = function (id) { return document.getElementById(id); };
+    var cv = $('pi-plot'), ctx = cv.getContext('2d');
+    var css = getComputedStyle(document.documentElement);
+    var col = function (n, f) { return (css.getPropertyValue(n) || f).trim(); };
+    var C = { dim: col('--color-text-dim', '#aaa'), line: col('--color-border', '#444'), acc: col('--color-accent-ink', '#f2705f') };
+    function fmt(v, d) { return isFinite(v) ? v.toFixed(d) : '—'; }
+    function draw(r, ref, yl, T) {
+        var W = cv.width, H = cv.height, L = 62, R = 14, Tp = 14, B = 40;
+        ctx.clearRect(0, 0, W, H);
+        var ymax = 0; r.y.forEach(function (v) { ymax = Math.max(ymax, v); }); if (ref) ymax = Math.max(ymax, ref);
+        ymax = ymax > 0 ? ymax * 1.12 : 1;
+        var X = function (t) { return L + (W - L - R) * t / T; }, Y = function (v) { return H - B - (H - Tp - B) * v / ymax; };
+        ctx.font = '11px IBM Plex Mono, monospace'; ctx.lineWidth = 1;
+        for (var i = 0; i <= 4; i++) {
+            var v = ymax * i / 4, y = Y(v); ctx.strokeStyle = C.line; ctx.beginPath(); ctx.moveTo(L, y); ctx.lineTo(W - R, y); ctx.stroke();
+            ctx.fillStyle = C.dim; ctx.textAlign = 'right'; ctx.fillText(ymax < 0.1 ? v.toFixed(4) : v.toFixed(2), L - 6, y + 4);
+        }
+        for (var k = 0; k <= 8; k++) { ctx.fillStyle = C.dim; ctx.textAlign = 'center'; ctx.fillText((T * k / 8).toFixed(1), X(T * k / 8), H - B + 16); }
+        ctx.fillText('Time (s)', L + (W - L - R) / 2, H - 6);
+        ctx.save(); ctx.translate(14, Tp + (H - Tp - B) / 2); ctx.rotate(-Math.PI / 2); ctx.fillText(yl, 0, 0); ctx.restore();
+        if (ref) { ctx.setLineDash([5, 5]); ctx.strokeStyle = C.dim; ctx.beginPath(); ctx.moveTo(L, Y(ref)); ctx.lineTo(W - R, Y(ref)); ctx.stroke(); ctx.setLineDash([]); }
+        ctx.strokeStyle = C.acc; ctx.lineWidth = 2.5; ctx.beginPath();
+        r.t.forEach(function (t, j) { var px = X(t), py = Y(r.y[j]); j ? ctx.lineTo(px, py) : ctx.moveTo(px, py); }); ctx.stroke();
+    }
+    var DEF = { kp: 40, ki: 2500, K: 0.009, Ra: 0.55, La: 0.2, Jm: 6, Dm: 1.6 };
+    function isDefault(p) { return Math.abs(p.K - 0.009) < 1e-9 && p.Ra === 0.55 && p.La === 0.2 && p.Jm === 6 && p.Dm === 1.6; }
+    function row(k, rep, live) { return '<tr><td>' + k + '</td><td class="num">' + rep + '</td><td class="num text-accent-ink">' + live + '</td></tr>'; }
+    function run() {
+        var kp = +$('pi-kp').value, ki = +$('pi-ki').value;
+        var p = { K: +$('pi-K').value, Ra: +$('pi-Ra').value, La: +$('pi-La').value, Jm: +$('pi-Jm').value, Dm: +$('pi-Dm').value };
+        $('pi-kp-v').textContent = kp; $('pi-ki-v').textContent = ki;
+        $('pi-K-v').textContent = p.K.toFixed(4); $('pi-Ra-v').textContent = p.Ra.toFixed(2); $('pi-La-v').textContent = p.La.toFixed(2);
+        $('pi-Jm-v').textContent = p.Jm.toFixed(1); $('pi-Dm-v').textContent = p.Dm.toFixed(2);
+        var ol = document.querySelector('input[name=pi-mode]:checked').value === 'ol';
+        var G = plant({ K: p.K, Ra: p.Ra, La: p.La * 1e-3, Jm: p.Jm * 1e-5, Dm: p.Dm * 1e-4 });
+        var tf = ol ? G : closedLoop(G, kp, ki), P = roots(tf.den), fast = 0;
+        P.forEach(function (z) { fast = Math.max(fast, Math.hypot(z.re, z.im)); });
+        var dt = Math.min(2e-5, 1.2 / Math.max(fast, 1)), T = 0.8;
+        var r = step(tf, T, dt), m = metrics(r), rep = isDefault(p);
+        draw(r, ol ? 0 : 1, ol ? 'Torque (N·m per V)' : 'Torque / command', T);
+        TX($('pi-tf-g'), 'G_p(s) = \\frac{' + poly(G.num, 's') + '}{' + poly(G.den, 's') + '}');
+        if (ol) { TX($('pi-tf-t'), ''); }
+        else TX($('pi-tf-t'), 'T(s) = \\frac{' + poly(tf.num, 's') + '}{' + poly(tf.den, 's') + '}');
+        var Z = roots(tf.num.length > 1 ? tf.num : [1]);
+        TX($('pi-poles'), '\\text{poles: } ' + P.map(cx).join(',\\ ') + (Z.length ? '\\qquad \\text{zeros: } ' + Z.map(cx).join(',\\ ') : ''));
+        var h = '<thead><tr><th>Quantity</th><th>Report</th><th>Live</th></tr></thead><tbody>';
+        if (ol) {
+            var wn = Math.sqrt(G.den[2]), z = G.den[1] / (2 * wn), yss = G.num[1] / G.den[2];
+            h += row('Natural frequency ω<sub>n</sub> (rad/s)', rep ? '118.67' : '—', fmt(wn, 2))
+              + row('Damping ratio ζ', rep ? '11.60' : '—', fmt(z, 2))
+              + row('Poles s<sub>1</sub>, s<sub>2</sub>', rep ? '−5.13, −2747.5' : '—', P.map(function (q) { return q.im ? fmt(q.re, 2) + '±' + fmt(Math.abs(q.im), 1) + 'j' : fmt(q.re, q.re > -100 ? 2 : 1); }).filter(function (v, i, a) { return a.indexOf(v) === i; }).join(', '))
+              + row('Zero s<sub>z</sub>', rep ? '−2.67' : '—', fmt(-G.num[1] / G.num[0], 2))
+              + row('Steady state y<sub>ss</sub> = b<sub>0</sub>/a<sub>0</sub> (N·m/V)', rep ? '0.00852' : '—', fmt(yss, 5))
+              + row('Value at 0.8 s, Scilab (N·m/V)', rep ? '0.00865' : '—', fmt(m.final, 5))
+              + row('Steady-state error e<sub>ss</sub>', rep ? '0.9915' : '—', fmt(1 - yss, 4))
+              + row('Peak surge (N\u00b7m/V)', rep ? '0.01628' : '—', fmt(m.peak, 5))
+              + row('Settling time, 2%, Scilab (s)', rep ? '0.6350' : '—', m.ts >= T * 0.99 ? '&gt; 0.8' : fmt(m.ts, 4));
+        } else {
+            var r40 = rep && kp === 40 && ki === 2500;
+            h += row('Error at 0.8 s', r40 ? '0.0090' : '—', fmt(1 - m.final, 4))
+              + row('Overshoot', r40 ? '0.00%' : '—', fmt(m.os, 2) + '%')
+              + row('Settling time, 2% (s)', '—', m.ts >= T * 0.99 ? '&gt; 0.8' : fmt(m.ts, 3))
+              + row('Slowest pole', '—', fmt(P[0].re, 2) + (P[0].im ? ' ± ' + fmt(Math.abs(P[0].im), 2) + 'j' : ''));
+        }
+        $('pi-tbl').innerHTML = h + '</tbody>';
+        ['pi-kp', 'pi-ki'].forEach(function (id) { $(id).disabled = ol; });
+    }
+    ['pi-kp', 'pi-ki', 'pi-K', 'pi-Ra', 'pi-La', 'pi-Jm', 'pi-Dm'].forEach(function (id) { $(id).addEventListener('input', run); });
+    document.querySelectorAll('input[name=pi-mode]').forEach(function (e) { e.addEventListener('change', run); });
+    document.querySelectorAll('#pi-plant [data-k]').forEach(function (b) { b.addEventListener('click', function () { $('pi-K').value = b.getAttribute('data-k'); run(); }); });
+    $('pi-reset').addEventListener('click', function () {
+        $('pi-kp').value = DEF.kp; $('pi-ki').value = DEF.ki; $('pi-K').value = DEF.K; $('pi-Ra').value = DEF.Ra; $('pi-La').value = DEF.La; $('pi-Jm').value = DEF.Jm; $('pi-Dm').value = DEF.Dm;
+        document.querySelector('input[name=pi-mode][value=cl]').checked = true; run();
+    });
+    run();
+    if (typeof window !== 'undefined') window.addEventListener('load', run);
+    if (typeof module !== 'undefined') module.exports = { plant: plant, closedLoop: closedLoop, roots: roots, step: step, metrics: metrics, poly: poly };
+})();
+
+// Rig model of the gear drive, ported from the control-unit report (v8), Section 5.1.
+// 0.1 ms step; battery 12.6 V / 0.03 ohm; averaged high-side PWM with freewheel diode (i >= 0);
+// Coulomb friction K*I0 in each motor; brake or generator load; INA219 32-sample (~17 ms) averaging;
+// controller = v8 loop: alpha filter, utilisation, integral governor, +/-5 slew, 200 ms trips.
+function rigSim(o){
+  var P={Vb0:12.6,Rb:0.03,R:0.55,L:2e-4,J:6e-5,K:0.009,I0:1.2,cmd:200,Tset:0.03,KIV:2400,band:0.9,
+         Islow:5,Istop:6,ssafe:35e6/3,d:0.062,b:0.005,m:0.002,Y:0.362,alpha:0.2,slew:5,tripMs:200,
+         T:12,dt:1e-4,scenario:'free',t0:5,t1:9,brake:0.03,RL:2,jam:0.3};
+  for(var k in o) if(o[k]!==undefined) P[k]=o[k];
+  var n=Math.round(P.T/P.dt), loopN=Math.round(0.02/P.dt), avgN=Math.round(0.017/P.dt);
+  var i1=0,w=0, buf={i1:[],v1:[],i2:[],v2:[]}, f={i1:0,v1:0,i2:0,v2:0}, first=true;
+  var pwm=0,g=255,gov=false,fault='',cnt={i:0,s:0,v:0}, out=[];
+  var Tf=P.K*P.I0;
+  function loadAt(t){
+    if(P.scenario==='brake') return (t>=P.t0&&t<P.t1)?{type:'brake',T:P.brake}:null;
+    if(P.scenario==='gen')   return t>=P.t0?{type:'gen',R:P.RL}:null;
+    if(P.scenario==='bulb')  return t>=P.t0?{type:'gen',R:7}:null;
+    if(P.scenario==='jam')   return t>=P.t0?{type:'brake',T:P.jam}:null;
+    return null;
+  }
+  function push(a,x){a.push(x); if(a.length>avgN) a.shift();}
+  function mean(a){var s=0;for(var j=0;j<a.length;j++)s+=a[j];return a.length?s/a.length:0;}
+  for(var k=0;k<=n;k++){
+    var t=k*P.dt, d=pwm/255, ld=loadAt(t);
+    var Vb=P.Vb0-P.Rb*d*i1, vm=d*Vb;
+    // generator
+    var i2=0,v2=P.K*w;
+    if(ld&&ld.type==='gen'){ i2=Math.max(0,P.K*w/(P.R+ld.R)); v2=i2*ld.R; }
+    // electrical
+    i1+= P.dt*(vm-P.R*i1-P.K*w)/P.L; if(i1<0) i1=0;
+    // mechanical (1:1 gears, both rotors on one shaft speed)
+    var drive=P.K*i1-P.K*i2, resist=2*Tf+(ld&&ld.type==='brake'?ld.T:0);
+    if(w>1e-6){ w+=P.dt*(drive-resist)/P.J; if(w<0) w=0; }
+    else { w=0; if(drive>resist) w+=P.dt*(drive-resist)/P.J; }
+    push(buf.i1,i1); push(buf.v1,vm); push(buf.i2,i2); push(buf.v2,v2);
+    if(k%loopN===0&&k>0){
+      var m={i1:mean(buf.i1),v1:mean(buf.v1),i2:mean(buf.i2),v2:mean(buf.v2)};
+      for(var q in f) f[q]= first? m[q] : f[q]+P.alpha*(m[q]-f[q]); first=false;
+      var T1=P.K*(f.i1-P.I0), T2=P.K*f.i2, west=(f.v2+f.i2*P.R)/P.K, rpm=west*60/(2*Math.PI);
+      var v=Math.PI*P.d*Math.max(rpm,0)/60, Kv=(3.05+v)/3.05;
+      var sig=Kv*(2*Math.max(T1,0)/P.d)/(P.b*P.m*P.Y);
+      var util=Math.max(T1/P.Tset,sig/P.ssafe,f.i1/P.Islow), e=1-util;
+      if(!fault){
+        var target;
+        if(util<P.band){ gov=false; g=255; target=P.cmd; }
+        else { if(!gov){ g=pwm; gov=true; } g=Math.min(255,Math.max(0,g+P.KIV*e*0.02)); target=Math.min(P.cmd,g); }
+        var st=Math.round(target);
+        pwm = st>pwm ? Math.min(st,pwm+P.slew) : Math.max(st,pwm-P.slew);
+        var hold=Math.round(P.tripMs/20);
+        cnt.i = f.i1>P.Istop ? cnt.i+1 : 0;
+        cnt.s = sig>1.25*P.ssafe ? cnt.s+1 : 0;
+        cnt.v = (f.v1<11&&pwm>=250) ? cnt.v+1 : 0;
+        if(cnt.i>=hold) fault='current'; else if(cnt.s>=hold) fault='stress'; else if(cnt.v>=hold) fault='supply';
+        if(fault){ pwm=0; out.trip=t; }
+      }
+      out.push({t:t,pwm:pwm,I1:f.i1,I2:f.i2,V2:f.v2,T1:T1,T2:T2,rpm:rpm,trueRpm:w*60/(2*Math.PI),sigma:sig/1e6,util:util,i1raw:i1,load:ld?1:0,state:fault?'FAULT':(gov?'LIMIT':'RUN')});
+    }
+  }
+  out.fault=fault; return out;
+}
+if(typeof module!=='undefined') module.exports={rigSim:rigSim};
+
+(function () {
+    var $ = function (id) { return document.getElementById(id); };
+    var root = $('lg'); if (!root) return;
+    var css = getComputedStyle(document.documentElement);
+    var col = function (n, f) { return (css.getPropertyValue(n) || f).trim(); };
+    var C = { ink: col('--color-text', '#eee'), dim: col('--color-text-dim', '#aaa'), line: col('--color-border', '#444'), acc: col('--color-accent', '#e0463a'), shade: 'rgba(240,200,90,0.10)' };
+    var DESC = {
+        free: 'No load, speed command 200. The torque cap acts while the motor spins up, then friction is all that is left.',
+        brake: 'A hand brake loads the gears from 5 s to 9 s. The governor lowers the PWM until the estimated torque equals the setpoint.',
+        gen: 'A resistor on Motor 2 from 5 s. The generator current loads the gears and the controller caps the torque.',
+        bulb: 'The 12 V 21 W bulb (about 7 Ω) on Motor 2 from 5 s. A light load: the torque stays under the setpoint.',
+        jam: 'The gears lock at 5 s. The current climbs past the 6 A trip level and the controller cuts the motor.'
+    };
+    var REP = {
+        free: [['Speed at 90%', '8000 rpm', function (r) { return f0(r.rpm90) + ' rpm'; }], ['Time to 90% speed', '2.9 s', function (r) { return f2(r.t90) + ' s'; }], ['Torque in free run', '0.011 N·m', function (r) { return f3(r.last.T1) + ' N·m'; }]],
+        brake: [['Torque held under the brake', '0.0303–0.0305 N·m', function (r) { return f4(r.hold[0]) + '–' + f4(r.hold[1]) + ' N·m'; }], ['Short overshoot', '0.033 N·m', function (r) { return f3(r.peakT) + ' N·m'; }], ['Speed, start to end of brake', '8900 → 1700 rpm', function (r) { return f0(r.rpmAt5) + ' → ' + f0(r.rpmAt9) + ' rpm'; }]],
+        gen: [['Torque held', '0.0299–0.0302 N·m', function (r) { return f4(r.hold[0]) + '–' + f4(r.hold[1]) + ' N·m'; }], ['Speed', '6100 rpm', function (r) { return f0(r.last.rpm) + ' rpm'; }], ['Generator current I₂', '2.2 A', function (r) { return f2(r.last.I2) + ' A'; }], ['Tooth stress σ', '1.9 MPa', function (r) { return f2(r.last.sigma) + ' MPa'; }]],
+        bulb: [['Torque', '0.020 N·m', function (r) { return f3(r.last.T1) + ' N·m'; }], ['Generator current I₂', '1.0 A', function (r) { return f2(r.last.I2) + ' A'; }]],
+        jam: [['Peak motor current', '13.9 A', function (r) { return f1(r.peakI) + ' A'; }], ['Trip', '5.34 s', function (r) { return r.trip ? f2(r.trip) + ' s' : 'none'; }], ['Peak tooth stress', '3.5 MPa', function (r) { return f2(r.peakS) + ' MPa'; }]]
+    };
+    function f0(v) { return isFinite(v) ? Math.round(v).toString() : '—'; }
+    function f1(v) { return isFinite(v) ? v.toFixed(1) : '—'; } function f2(v) { return isFinite(v) ? v.toFixed(2) : '—'; }
+    function f3(v) { return isFinite(v) ? v.toFixed(3) : '—'; } function f4(v) { return isFinite(v) ? v.toFixed(4) : '—'; }
+    var sc = 'brake', data = null, anim = null;
+    function params() {
+        return { scenario: sc, Tset: +$('lg-tset').value, KIV: +$('lg-kiv').value, cmd: +$('lg-cmd').value, brake: +$('lg-brake').value, RL: +$('lg-rl').value };
+    }
+    function isRep(p) { return p.Tset === 0.03 && p.KIV === 2400 && p.cmd === 200 && (sc !== 'brake' || p.brake === 0.03) && (sc !== 'gen' || p.RL === 2); }
+    function summary(d, p) {
+        var last = d[d.length - 1], r = { last: last, trip: d.trip };
+        var fin = last.rpm, x = d.find(function (e) { return e.rpm >= 0.9 * fin; }); r.rpm90 = x ? x.rpm : NaN; r.t90 = x ? x.t : NaN;
+        var a = sc === 'gen' ? 6.1 : 5.9, b = sc === 'gen' ? 12 : 9, hv = d.filter(function (e) { return e.t >= a && e.t <= b; }).map(function (e) { return e.T1; });
+        r.hold = [Math.min.apply(null, hv), Math.max.apply(null, hv)];
+        r.peakT = Math.max.apply(null, d.filter(function (e) { return e.t >= 5 && e.t <= 6; }).map(function (e) { return e.T1; }));
+        var at = function (t) { return d.find(function (e) { return e.t >= t - 1e-9; }); };
+        r.rpmAt5 = at(5).rpm; r.rpmAt9 = at(9).rpm;
+        r.peakI = Math.max.apply(null, d.map(function (e) { return e.i1raw; }));
+        r.peakS = Math.max.apply(null, d.map(function (e) { return e.sigma; }));
+        return r;
+    }
+    function chart(cv, d, upto, o) {
+        var g = cv.getContext('2d'), W = cv.width, H = cv.height, L = 52, R = 10, T = 26, B = 30, Tm = 12;
+        g.clearRect(0, 0, W, H);
+        var X = function (t) { return L + (W - L - R) * t / Tm; }, Y = function (v) { return H - B - (H - T - B) * (v - o.min) / (o.max - o.min); };
+        g.font = '600 12px Open Sans, sans-serif'; g.fillStyle = C.ink; g.textAlign = 'left'; g.fillText(o.title, L, 16);
+        // load shading
+        g.fillStyle = C.shade; var s0 = null;
+        for (var i = 0; i < d.length; i++) { var on = d[i].load; if (on && s0 === null) s0 = d[i].t; if ((!on || i === d.length - 1) && s0 !== null) { g.fillRect(X(s0), T, X(d[i].t) - X(s0), H - T - B); s0 = null; } }
+        g.font = '10px IBM Plex Mono, monospace'; g.lineWidth = 1;
+        for (var k = 0; k <= 4; k++) {
+            var v = o.min + (o.max - o.min) * k / 4, y = Y(v); g.strokeStyle = C.line; g.beginPath(); g.moveTo(L, y); g.lineTo(W - R, y); g.stroke();
+            g.fillStyle = C.dim; g.textAlign = 'right'; g.fillText(o.fmt(v), L - 5, y + 3);
+        }
+        for (k = 0; k <= 12; k += 2) { g.textAlign = 'center'; g.fillText(k, X(k), H - B + 13); }
+        g.fillText('Time (s)', L + (W - L - R) / 2, H - 4);
+        (o.lines || []).forEach(function (ln) {
+            g.strokeStyle = ln.c; g.setLineDash([6, 4]); g.lineWidth = 1.4; g.beginPath(); g.moveTo(L, Y(ln.v)); g.lineTo(W - R, Y(ln.v)); g.stroke(); g.setLineDash([]);
+            g.fillStyle = ln.c; g.textAlign = 'right'; g.fillText(ln.label, W - R - 2, Y(ln.v) - 4);
+        });
+        o.series.forEach(function (s) {
+            g.strokeStyle = s.c; g.lineWidth = s.w || 2; g.setLineDash(s.dash || []); g.beginPath();
+            for (var j = 0; j < upto; j++) { var px = X(d[j].t), py = Y(Math.max(o.min, Math.min(o.max, d[j][s.k]))); j ? g.lineTo(px, py) : g.moveTo(px, py); }
+            g.stroke(); g.setLineDash([]);
+        });
+        if (o.legend) { g.textAlign = 'right'; g.font = '10px IBM Plex Mono, monospace'; g.fillStyle = C.dim; g.fillText(o.legend, W - R, 16); }
+    }
+    function nice(v) { var e = Math.pow(10, Math.floor(Math.log10(v))), m = v / e; return (m <= 1 ? 1 : m <= 2 ? 2 : m <= 2.5 ? 2.5 : m <= 5 ? 5 : 10) * e; }
+    function drawAll(upto) {
+        var d = data, p = params();
+        var rmax = nice(Math.max(1000, Math.max.apply(null, d.map(function (e) { return e.rpm; })) * 1.05));
+        var tmax = nice(Math.max(p.Tset * 1.4, Math.max.apply(null, d.map(function (e) { return Math.max(e.T1, e.T2); })) * 1.05));
+        var imax = nice(Math.max(7, Math.max.apply(null, d.map(function (e) { return e.I1; })) * 1.05));
+        chart($('lg-c1'), d, upto, { title: 'Speed (rpm)', min: 0, max: rmax, fmt: function (v) { return Math.round(v); }, series: [{ k: 'rpm', c: C.ink }] });
+        chart($('lg-c2'), d, upto, { title: 'Torque (N·m)', min: 0, max: tmax, fmt: function (v) { return v.toFixed(3); }, legend: 'T₁ solid · T₂ dashed', lines: [{ v: p.Tset, c: C.acc, label: 'setpoint' }], series: [{ k: 'T1', c: C.ink }, { k: 'T2', c: C.dim, dash: [5, 4], w: 1.6 }] });
+        chart($('lg-c3'), d, upto, { title: 'Motor current I₁ (A)', min: 0, max: imax, fmt: function (v) { return v.toFixed(1); }, lines: [{ v: 6, c: C.acc, label: 'trip 6 A' }], series: [{ k: 'I1', c: C.ink }] });
+        chart($('lg-c4'), d, upto, { title: 'PWM duty (0–255)', min: 0, max: 255, fmt: function (v) { return Math.round(v); }, lines: [{ v: p.cmd, c: C.dim, label: 'command' }], series: [{ k: 'pwm', c: C.ink }] });
+        var e = d[Math.max(0, upto - 1)];
+        $('lg-time').textContent = 't = ' + e.t.toFixed(1) + ' s';
+        var st = $('lg-state'); st.textContent = e.state; st.style.color = e.state === 'FAULT' ? C.acc : e.state === 'LIMIT' ? C.ink : C.dim; st.style.borderColor = e.state === 'FAULT' ? C.acc : '';
+    }
+    function table() {
+        var p = params(), r = summary(data, p), rep = isRep(p);
+        var h = '<thead><tr><th>Result</th><th>Report</th><th>Live</th></tr></thead><tbody>';
+        REP[sc].forEach(function (x) { h += '<tr><td>' + x[0] + '</td><td class="num">' + (rep ? x[1] : '—') + '</td><td class="num text-accent-ink">' + x[2](r) + '</td></tr>'; });
+        $('lg-tbl').innerHTML = h + '</tbody>' + (rep ? '' : '<caption class="caption-bottom text-left text-xs text-dim pt-2">Report values apply at the report\'s settings.</caption>');
+    }
+    function labels() {
+        var p = params();
+        $('lg-tset-v').textContent = p.Tset.toFixed(3); $('lg-kiv-v').textContent = p.KIV; $('lg-cmd-v').textContent = p.cmd;
+        $('lg-brake-v').textContent = p.brake.toFixed(3); $('lg-rl-v').textContent = p.RL.toFixed(1);
+        $('lg-brake-w').style.display = sc === 'brake' ? '' : 'none'; $('lg-rl-w').style.display = sc === 'gen' ? '' : 'none';
+        $('lg-desc').textContent = DESC[sc];
+        root.querySelectorAll('[data-s]').forEach(function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-s') === sc ? 'true' : 'false'); });
+    }
+    function compute() { if (anim) { cancelAnimationFrame(anim); anim = null; } labels(); data = rigSim(params()); table(); drawAll(data.length); $('lg-play').innerHTML = '▶ Play'; }
+    function play() {
+        if (anim) { cancelAnimationFrame(anim); anim = null; drawAll(data.length); $('lg-play').innerHTML = '▶ Play'; return; }
+        var t0 = performance.now(), speed = 2; $('lg-play').innerHTML = '■ Stop';
+        (function frame(now) {
+            var t = (now - t0) / 1000 * speed, n = Math.min(data.length, Math.max(2, Math.ceil(t / 0.02)));
+            drawAll(n);
+            if (n < data.length) anim = requestAnimationFrame(frame); else { anim = null; $('lg-play').innerHTML = '▶ Replay'; }
+        })(t0);
+    }
+    root.querySelectorAll('[data-s]').forEach(function (b) { b.addEventListener('click', function () { sc = b.getAttribute('data-s'); compute(); if (!reduce) play(); }); });
+    ['lg-tset', 'lg-kiv', 'lg-cmd', 'lg-brake', 'lg-rl'].forEach(function (id) { $(id).addEventListener('input', compute); });
+    $('lg-play').addEventListener('click', play);
+    $('lg-reset').addEventListener('click', function () { $('lg-tset').value = 0.03; $('lg-kiv').value = 2400; $('lg-cmd').value = 200; $('lg-brake').value = 0.03; $('lg-rl').value = 2; compute(); });
+    var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    compute();
+    if (!reduce && 'IntersectionObserver' in window) {
+        var io = new IntersectionObserver(function (es) { if (es[0].isIntersecting) { io.disconnect(); play(); } }, { threshold: 0.4 });
+        io.observe(root);
+    }
+    window.addEventListener('load', function () { if (!anim) drawAll(data.length); });
+})();
+        </script>
+
+        <hr class="divider my-14" />
+        <a href="../index.html#projects" class="text-sm font-mono text-dim hover:text-accent-ink transition-colors">← Back to all projects</a>
+    </main>
+
+    <footer class="border-t border-line px-4 sm:px-6 py-8">
+        <div class="max-w-[1100px] mx-auto text-sm text-dim">
+            <p>© 2026 Qutaiba W. Mantfaji</p>
+        </div>
+    </footer>
+</body>
+
+</html>
