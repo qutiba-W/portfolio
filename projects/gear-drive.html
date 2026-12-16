@@ -14,7 +14,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Open+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
-    <link rel="stylesheet" href="../assets/theme.css?v=45" />
+    <link rel="stylesheet" href="../assets/theme.css?v=46" />
     <script src="https://cdn.tailwindcss.com"></script>
     <script id="tailwind-config">
         tailwind.config = {
@@ -67,6 +67,19 @@
         .gw-built.gw-focus #n-c2.gw-on, .gw-built .gw-p.gw-on { opacity: 1; }
         .gw-tab { font-family: 'IBM Plex Mono', monospace; font-size: 12px; padding: 4px 10px; border: 1px solid var(--color-border); border-radius: 6px; color: var(--color-text-dim); }
         .gw-tab[aria-pressed="true"] { border-color: var(--color-accent); color: var(--color-accent-ink); background: var(--color-accent-soft); }
+        /* phones: the diagram keeps a readable 600px width and scrolls sideways */
+        .gw-hint { display: none; }
+        @media (max-width: 639px) {
+            #gw { overflow-x: auto; }
+            #gw-svg { width: 600px; max-width: none; }
+            .gw-hint { display: block; }
+        }
+        /* measured runs: a sideways drag reads values, an up-down drag still scrolls */
+        .ms-cv { touch-action: pan-y; cursor: crosshair; }
+        .ms-sw { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 6px; vertical-align: -1px; border: 1px solid var(--color-border); }
+        .ms-sw-stop { background: rgba(160,160,160,0.25); }
+        .ms-sw-fault { background: rgba(224,70,58,0.35); }
+        .ms-sw-lock { background: rgba(224,70,58,0.65); }
         /* equations */
         .eq-row { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 12px; overflow-x: auto; }
         .eq-no { font-family: 'IBM Plex Mono', monospace; font-size: 12px; color: var(--color-text-dim); }
@@ -243,6 +256,7 @@
                             <button type="button" class="gw-tab" data-v="design" aria-pressed="true">Design (report, v8)</button>
                             <button type="button" class="gw-tab" data-v="built" aria-pressed="false">As built (final code, v23)</button>
                         </div>
+                        <p class="gw-hint font-mono text-xs text-dim mb-2">Swipe sideways to see the whole diagram.</p>
                         <svg id="gw-svg" viewBox="0 0 680 728" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Interactive wiring diagram of the gear drive: Arduino Uno, HW-548 MOSFET board, two INA219 sensors, two motors, supply and bulb load">
                             <defs>
                                 <g id="gw-gnd"><line x1="-12" y1="0" x2="12" y2="0"/><line x1="-8" y1="6" x2="8" y2="6"/><line x1="-4" y1="12" x2="4" y2="12"/></g>
@@ -646,6 +660,36 @@
                 </section>
 
                 <section>
+                    <h2 class="section-label mb-4">Measured on the Rig</h2>
+                    <p class="text-dim leading-relaxed max-w-[680px] mb-5">
+                        Two runs of the finished rig on 9 December, logged about 50 times a second by its live-graphs
+                        page. PWM, motor current and speed are measured; torque is estimated from the current. Pick a
+                        run, then drag or tap across any graph to read every value at that moment.
+                    </p>
+                    <div class="card p-4 max-w-[680px]" id="ms">
+                        <div class="flex flex-wrap gap-2 mb-3" role="group" aria-label="Run">
+                            <button type="button" class="lg-btn" data-r="0" aria-pressed="true">Run 1 &middot; Start and free run</button>
+                            <button type="button" class="lg-btn" data-r="1" aria-pressed="false">Run 2 &middot; Gear held by hand</button>
+                        </div>
+                        <p class="text-dim text-sm mb-3" id="ms-desc"></p>
+                        <p class="font-mono text-xs mb-3 min-h-[2.5em]" id="ms-read" aria-live="polite"></p>
+                        <div class="grid sm:grid-cols-2 gap-3">
+                            <canvas id="ms-c1" width="420" height="230" class="ms-cv w-full h-auto block rounded-md border border-line" role="img" aria-label="Measured speed in rpm against time"></canvas>
+                            <canvas id="ms-c2" width="420" height="230" class="ms-cv w-full h-auto block rounded-md border border-line" role="img" aria-label="Measured motor current against time, with the 0.7 A stop level"></canvas>
+                            <canvas id="ms-c3" width="420" height="230" class="ms-cv w-full h-auto block rounded-md border border-line" role="img" aria-label="Estimated motor torque against time"></canvas>
+                            <canvas id="ms-c4" width="420" height="230" class="ms-cv w-full h-auto block rounded-md border border-line" role="img" aria-label="PWM duty against time"></canvas>
+                        </div>
+                        <p class="flex flex-wrap gap-x-4 gap-y-1 font-mono text-xs text-dim mt-3">
+                            <span><i class="ms-sw ms-sw-stop"></i>Stopped</span>
+                            <span><i class="ms-sw ms-sw-fault"></i>Current stop</span>
+                            <span><i class="ms-sw ms-sw-lock"></i>Locked out</span>
+                        </p>
+                        <div class="overflow-x-auto mt-4"><table class="tbl" id="ms-tbl"></table></div>
+                    </div>
+                    <p class="font-mono text-xs text-dim mt-2 max-w-[680px]">Measured, not simulated. 6&nbsp;V bench supply, final code (v23). Torque T&#8321; is estimated from the current as K(I&#8321; &minus; I&#8320;), with K = 0.0316&nbsp;N&middot;m/A and I&#8320; = 0.29&nbsp;A, so it carries the error described under Honest Limits.</p>
+                </section>
+
+                <section>
                     <h2 class="section-label mb-4">Honest Limits</h2>
                     <div class="space-y-5 max-w-[680px]">
                         <div class="card p-5">
@@ -706,6 +750,18 @@
             </aside>
         </div>
 
+        <script>
+/* Size a canvas to its on-screen width at the screen's pixel density, so the
+   axis text stays readable on a phone instead of being shrunk with the
+   picture. Returns the scale to draw at. */
+window.fitCanvas = function (cv, aspect, minH) {
+    var w = cv.clientWidth; if (!w) return cv._s || 1;
+    var h = Math.round(Math.max(minH || 0, w * aspect)), d = Math.min(2, window.devicePixelRatio || 1);
+    var pw = Math.round(w * d), ph = Math.round(h * d);
+    if (cv.width !== pw || cv.height !== ph) { cv.width = pw; cv.height = ph; }
+    cv._s = pw / w; return cv._s;
+};
+</script>
         <script>
 // KaTeX helper: renders static .tex blocks and live ones; falls back to the TeX source as text.
 (function () {
@@ -789,8 +845,8 @@
     var C = { dim: col('--color-text-dim', '#aaa'), line: col('--color-border', '#444'), acc: col('--color-accent-ink', '#f2705f') };
     function fmt(v, d) { return isFinite(v) ? v.toFixed(d) : '—'; }
     function draw(r, ref, yl, T) {
-        var W = cv.width, H = cv.height, L = 62, R = 14, Tp = 14, B = 40;
-        ctx.clearRect(0, 0, W, H);
+        var ps = window.fitCanvas(cv, 300 / 640, 220), W = cv.width / ps, H = cv.height / ps, L = 62, R = 14, Tp = 14, B = 40;
+        ctx.setTransform(ps, 0, 0, ps, 0, 0); ctx.clearRect(0, 0, W, H);
         var ymax = 0; r.y.forEach(function (v) { ymax = Math.max(ymax, v); }); if (ref) ymax = Math.max(ymax, ref);
         ymax = ymax > 0 ? ymax * 1.12 : 1;
         var X = function (t) { return L + (W - L - R) * t / T; }, Y = function (v) { return H - B - (H - Tp - B) * v / ymax; };
@@ -850,6 +906,7 @@
         ['pi-kp', 'pi-ki'].forEach(function (id) { $(id).disabled = ol; });
     }
     ['pi-kp', 'pi-ki', 'pi-K', 'pi-Ra', 'pi-La', 'pi-Jm', 'pi-Dm'].forEach(function (id) { $(id).addEventListener('input', run); });
+    var rz; window.addEventListener('resize', function () { clearTimeout(rz); rz = setTimeout(run, 150); });
     document.querySelectorAll('input[name=pi-mode]').forEach(function (e) { e.addEventListener('change', run); });
     document.querySelectorAll('#pi-plant [data-k]').forEach(function (b) { b.addEventListener('click', function () { $('pi-K').value = b.getAttribute('data-k'); run(); }); });
     $('pi-reset').addEventListener('click', function () {
@@ -964,8 +1021,8 @@ if(typeof module!=='undefined') module.exports={rigSim:rigSim};
         return r;
     }
     function chart(cv, d, upto, o) {
-        var g = cv.getContext('2d'), W = cv.width, H = cv.height, L = 52, R = 10, T = 26, B = 30, Tm = 12;
-        g.clearRect(0, 0, W, H);
+        var g = cv.getContext('2d'), ps = window.fitCanvas(cv, 230 / 420, 190), W = cv.width / ps, H = cv.height / ps, L = 52, R = 10, T = 26, B = 30, Tm = 12;
+        g.setTransform(ps, 0, 0, ps, 0, 0); g.clearRect(0, 0, W, H);
         var X = function (t) { return L + (W - L - R) * t / Tm; }, Y = function (v) { return H - B - (H - T - B) * (v - o.min) / (o.max - o.min); };
         g.font = '600 12px Open Sans, sans-serif'; g.fillStyle = C.ink; g.textAlign = 'left'; g.fillText(o.title, L, 16);
         // load shading
@@ -1038,9 +1095,110 @@ if(typeof module!=='undefined') module.exports={rigSim:rigSim};
         io.observe(root);
     }
     window.addEventListener('load', function () { if (!anim) drawAll(data.length); });
+    var rz; window.addEventListener('resize', function () { clearTimeout(rz); rz = setTimeout(function () { if (!anim) drawAll(data.length); }, 150); });
 })();
         </script>
 
+        <script src="../assets/gear-runs.js"></script>
+        <script>
+(function () {
+    var $ = function (id) { return document.getElementById(id); };
+    var root = $('ms'), RUNS = window.GEAR_RUNS; if (!root || !RUNS) return;
+    var css = getComputedStyle(document.documentElement);
+    var col = function (n, f) { return (css.getPropertyValue(n) || f).trim(); };
+    var C = { ink: col('--color-text', '#eee'), dim: col('--color-text-dim', '#aaa'), line: col('--color-border', '#444'), acc: col('--color-accent', '#e0463a') };
+    var BAND = { 0: 'rgba(160,160,160,0.10)', 2: 'rgba(224,70,58,0.16)', 3: 'rgba(224,70,58,0.32)' };
+    var STATE = ['Stopped', 'Running', 'Current stop', 'Locked out'];
+    var DESC = [
+        'The motor starts from rest at 2.8 s. The soft start brings the PWM up to 150 and the start-up current peaks at 1.06 A while the gears get moving, then the rig settles into a steady free run at about 375 rpm and 0.31 A.',
+        'Free run, then a hand loads the gear from about 3.4 s. The current climbs and the speed falls from about 375 to 307 rpm until the 0.7 A stop cuts the motor at 6.4 s. Gentle test pushes follow, and once the gear turns freely the rig restarts by itself at 9.1 s. Held again, it stops at 15.4 s, the test pushes find the gear still held, and it locks out at 16.6 s until a manual reset.'
+    ];
+    var CH = [
+        { id: 'ms-c1', k: 'rpm', title: 'Speed (rpm)', min: 0, max: 400, fmt: function (v) { return Math.round(v); } },
+        { id: 'ms-c2', k: 'i', title: 'Motor current I₁ (A)', min: 0, max: 1.2, fmt: function (v) { return v.toFixed(1); }, line: { v: 0.7, label: 'stop 0.7 A' } },
+        { id: 'ms-c3', k: 'T', title: 'Torque T₁, estimated (N·m)', min: 0, max: 0.03, fmt: function (v) { return v.toFixed(3); } },
+        { id: 'ms-c4', k: 'pwm', title: 'PWM duty (0–255)', min: 0, max: 255, fmt: function (v) { return Math.round(v); } }
+    ];
+    var cur = 0, cursor = null;
+    function tEnd(d) { return Math.ceil(d.t[d.t.length - 1]); }
+    function idxAt(d, t) { var lo = 0, hi = d.t.length - 1; while (hi - lo > 1) { var m = (lo + hi) >> 1; if (d.t[m] <= t) lo = m; else hi = m; } return Math.abs(d.t[hi] - t) < Math.abs(d.t[lo] - t) ? hi : lo; }
+    function geom(cv) { var ps = window.fitCanvas(cv, 230 / 420, 190); return { ps: ps, W: cv.width / ps, H: cv.height / ps, L: 52, R: 10, T: 26, B: 30 }; }
+    function chart(o) {
+        var cv = $(o.id), g = cv.getContext('2d'), d = RUNS[cur], G = geom(cv), Tm = tEnd(d);
+        var W = G.W, H = G.H, L = G.L, R = G.R, T = G.T, B = G.B;
+        g.setTransform(G.ps, 0, 0, G.ps, 0, 0); g.clearRect(0, 0, W, H);
+        var X = function (t) { return L + (W - L - R) * t / Tm; }, Y = function (v) { return H - B - (H - T - B) * (v - o.min) / (o.max - o.min); };
+        var n = d.t.length, s0 = 0;
+        for (var i = 1; i <= n; i++) {
+            if (i === n || d.s[i] !== d.s[s0]) { var c = BAND[d.s[s0]]; if (c) { g.fillStyle = c; g.fillRect(X(d.t[s0]), T, X(d.t[Math.min(i, n - 1)]) - X(d.t[s0]), H - T - B); } s0 = i; }
+        }
+        g.font = '600 12px Open Sans, sans-serif'; g.fillStyle = C.ink; g.textAlign = 'left'; g.fillText(o.title, L, 16);
+        g.font = '10px IBM Plex Mono, monospace'; g.lineWidth = 1;
+        for (var k = 0; k <= 4; k++) {
+            var v = o.min + (o.max - o.min) * k / 4, y = Y(v); g.strokeStyle = C.line; g.beginPath(); g.moveTo(L, y); g.lineTo(W - R, y); g.stroke();
+            g.fillStyle = C.dim; g.textAlign = 'right'; g.fillText(o.fmt(v), L - 5, y + 3);
+        }
+        var step = Tm > 12 ? 4 : 2;
+        for (k = 0; k <= Tm; k += step) { g.textAlign = 'center'; g.fillText(k, X(k), H - B + 13); }
+        g.fillText('Time (s)', L + (W - L - R) / 2, H - 4);
+        if (o.line) {
+            g.strokeStyle = C.acc; g.setLineDash([6, 4]); g.lineWidth = 1.4; g.beginPath(); g.moveTo(L, Y(o.line.v)); g.lineTo(W - R, Y(o.line.v)); g.stroke(); g.setLineDash([]);
+            g.fillStyle = C.acc; g.textAlign = 'right'; g.fillText(o.line.label, W - R - 2, Y(o.line.v) - 4);
+        }
+        g.strokeStyle = C.ink; g.lineWidth = 1.8; g.beginPath();
+        for (var j = 0; j < n; j++) { var px = X(d.t[j]), py = Y(Math.max(o.min, Math.min(o.max, d[o.k][j]))); j ? g.lineTo(px, py) : g.moveTo(px, py); }
+        g.stroke();
+        if (cursor !== null) {
+            var x = X(d.t[cursor]);
+            g.strokeStyle = C.acc; g.lineWidth = 1; g.beginPath(); g.moveTo(x, T); g.lineTo(x, H - B); g.stroke();
+            g.fillStyle = C.acc; g.beginPath(); g.arc(x, Y(Math.max(o.min, Math.min(o.max, d[o.k][cursor]))), 3.5, 0, 2 * Math.PI); g.fill();
+        }
+    }
+    function readout() {
+        var d = RUNS[cur], el = $('ms-read');
+        if (cursor === null) { el.innerHTML = '<span class="text-dim">Drag or tap across a graph to read the values.</span>'; return; }
+        var i = cursor;
+        el.innerHTML = 't = ' + d.t[i].toFixed(2) + ' s &middot; ' + d.rpm[i] + ' rpm &middot; I₁ ' + d.i[i].toFixed(2) + ' A &middot; T₁ ' + d.T[i].toFixed(4) + ' N·m &middot; PWM ' + d.pwm[i] +
+            ' &middot; <span class="' + (d.s[i] >= 2 ? 'text-accent-ink' : 'text-dim') + '">' + STATE[d.s[i]] + '</span>';
+    }
+    function drawAll() { CH.forEach(chart); readout(); }
+    function table() {
+        var d = RUNS[cur], n = d.t.length, ipk = 0, rmin = Infinity, rmax = 0, stops = 0, run = 0;
+        for (var i = 0; i < n; i++) {
+            if (d.i[i] > d.i[ipk]) ipk = i;
+            if (d.s[i] === 1 && d.pwm[i] >= 150) { rmin = Math.min(rmin, d.rpm[i]); rmax = Math.max(rmax, d.rpm[i]); run++; }
+            if (i && d.s[i] === 2 && d.s[i - 1] !== 2) stops++;
+        }
+        var rows = [
+            ['Length of the log', d.t[n - 1].toFixed(1) + ' s'],
+            ['Peak motor current', d.i[ipk].toFixed(2) + ' A at ' + d.t[ipk].toFixed(1) + ' s'],
+            ['Speed at full PWM', rmin + '–' + rmax + ' rpm'],
+            ['Current stops', stops ? String(stops) : 'none']
+        ];
+        $('ms-tbl').innerHTML = '<thead><tr><th>From this run</th><th>Value</th></tr></thead><tbody>' +
+            rows.map(function (r) { return '<tr><td>' + r[0] + '</td><td class="num text-accent-ink">' + r[1] + '</td></tr>'; }).join('') + '</tbody>';
+    }
+    function pick(r) {
+        cur = r; cursor = null;
+        root.querySelectorAll('[data-r]').forEach(function (b) { b.setAttribute('aria-pressed', +b.getAttribute('data-r') === r ? 'true' : 'false'); });
+        $('ms-desc').textContent = DESC[r]; table(); drawAll();
+    }
+    function point(e) {
+        var cv = e.currentTarget, b = cv.getBoundingClientRect(), G = geom(cv), d = RUNS[cur];
+        var x = (e.clientX - b.left) * (G.W / b.width), t = (x - G.L) / (G.W - G.L - G.R) * tEnd(d);
+        if (t < 0 || t > d.t[d.t.length - 1] + 0.05) return;
+        cursor = idxAt(d, t); drawAll();
+    }
+    root.querySelectorAll('.ms-cv').forEach(function (cv) {
+        cv.addEventListener('pointerdown', point);
+        cv.addEventListener('pointermove', function (e) { if (e.pointerType === 'mouse' || e.buttons) point(e); });
+    });
+    root.querySelectorAll('[data-r]').forEach(function (b) { b.addEventListener('click', function () { pick(+b.getAttribute('data-r')); }); });
+    pick(0);
+    window.addEventListener('load', drawAll);
+    var rz; window.addEventListener('resize', function () { clearTimeout(rz); rz = setTimeout(drawAll, 150); });
+})();
+        </script>
         <hr class="divider my-14" />
         <a href="../index.html#projects" class="text-sm font-mono text-dim hover:text-accent-ink transition-colors">← Back to all projects</a>
     </main>

@@ -25,7 +25,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Open+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
-    <link rel="stylesheet" href="assets/theme.css?v=45" />
+    <link rel="stylesheet" href="assets/theme.css?v=46" />
     <script src="https://cdn.tailwindcss.com"></script>
     <script id="tailwind-config">
         tailwind.config = {
@@ -72,19 +72,21 @@
                 </nav>
                 <div class="flex items-center gap-3">
                     <a href="assets/resume_qutaiba.pdf" download
-                        class="btn btn-secondary !py-2 !px-4 text-sm">Download CV</a>
+                        class="hdr-cv btn btn-secondary !py-2 !px-4 text-sm">Download CV</a>
+                    <!-- Phones: one Menu button that opens the five section links.
+                         The hero already has its own Download CV button. -->
+                    <details class="pmenu" id="pmenu">
+                        <summary aria-label="Open the section menu">Menu</summary>
+                        <nav class="pmenu-panel" aria-label="Sections">
+                            <a href="#about">About</a>
+                            <a href="#experience">Experience</a>
+                            <a href="#projects">Projects</a>
+                            <a href="#skills">Skills</a>
+                            <a href="#contact">Contact</a>
+                        </nav>
+                    </details>
                 </div>
             </div>
-            <!-- Phones: the five section links as a row under the name. The row
-                 above has no room for them below 768px, and there was no
-                 phone menu at all before this. -->
-            <nav class="mnav" aria-label="Sections">
-                <a href="#about">About</a>
-                <a href="#experience">Experience</a>
-                <a href="#projects">Projects</a>
-                <a href="#skills">Skills</a>
-                <a href="#contact">Contact</a>
-            </nav>
         </div>
     </header>
 
@@ -907,6 +909,14 @@
                 navigator.serviceWorker.register('./sw.js').catch(function () { });
             });
         }
+    </script>
+    <script>
+        (function () {
+            var m = document.getElementById('pmenu');
+            if (!m) return;
+            m.addEventListener('click', function (e) { if (e.target.closest('a')) m.open = false; });
+            document.addEventListener('click', function (e) { if (m.open && !m.contains(e.target)) m.open = false; });
+        })();
     </script>
 </body>
 

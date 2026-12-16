@@ -1141,35 +1141,78 @@ section[id] {
    `clip`, not `hidden`, so the sticky header still sticks. */
 html, body { overflow-x: clip; }
 
-/* Section links for phones, in a row under the name. */
-.mnav {
-    display: flex;
-    gap: 1.25rem;
-    margin: 0 -1rem;
-    padding: 0 1rem;
-    border-top: 1px solid var(--color-border);
-    overflow-x: auto;
-    scrollbar-width: none;
-}
-.mnav::-webkit-scrollbar { display: none; }
-.mnav a {
-    flex: none;
+/* Phone menu: one "Menu" button in the header row that opens the five
+   section links in a panel. Hidden from 768px up, where the full nav shows. */
+.pmenu { position: relative; }
+.pmenu > summary {
+    list-style: none;
     display: flex;
     align-items: center;
+    gap: 0.5rem;
     min-height: 44px;              /* a finger-sized target */
+    padding: 0 0.9rem;
+    border: 1px solid var(--color-border);
+    border-radius: 8px;
     font-size: 0.875rem;
-    color: var(--color-text-dim);
-    white-space: nowrap;
+    color: var(--color-text);
+    cursor: pointer;
+    user-select: none;
 }
-.mnav a:hover, .mnav a:focus-visible { color: var(--color-accent-ink); }
+.pmenu > summary::-webkit-details-marker { display: none; }
+.pmenu > summary::after {
+    content: "";
+    width: 7px; height: 7px;
+    border-right: 1.5px solid currentColor;
+    border-bottom: 1.5px solid currentColor;
+    transform: translateY(-2px) rotate(45deg);
+    transition: transform .15s;
+}
+.pmenu[open] > summary { border-color: var(--color-accent); color: var(--color-accent-ink); }
+.pmenu[open] > summary::after { transform: translateY(2px) rotate(-135deg); }
+.pmenu-panel {
+    position: absolute;
+    right: 0;
+    top: calc(100% + 10px);
+    min-width: 200px;
+    display: flex;
+    flex-direction: column;
+    padding: 0.4rem;
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: 10px;
+    box-shadow: 0 12px 30px rgba(0, 0, 0, .35);
+}
+.pmenu-panel a {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0 0.8rem;
+    border-radius: 6px;
+    font-size: 0.95rem;
+    color: var(--color-text);
+}
+.pmenu-panel a:hover, .pmenu-panel a:focus-visible {
+    color: var(--color-accent-ink);
+    background: var(--color-surface-2, rgba(255,255,255,.05));
+}
 
 @media (min-width: 768px) {
-    .mnav { display: none; }
+    .pmenu { display: none; }
 }
 
 @media (max-width: 767px) {
-    /* The header is taller with the link row, so anchors land lower. */
-    section[id] { scroll-margin-top: 7.25rem; }
+    /* The hero has its own Download CV button, so the header keeps only
+       the name and the Menu button. */
+    .hdr-cv { display: none !important; }
+
+    /* The banner at exactly half its 416px source height, so every source
+       pixel stays a whole 2x2 block instead of an uneven smear. */
+    .workshop { height: 208px; }
+
+    /* Headings and intros one step smaller, and less space under them. */
+    main h2.text-3xl { font-size: 1.75rem; line-height: 1.2; }
+    main section p.text-lg { font-size: 1.0625rem; line-height: 1.6; }
+    main section p.text-lg.mb-8 { margin-bottom: 1.5rem; }
 
     /* One 16px side margin everywhere, the same as the header. Before, the
        hero and About sat at 24px and every section after them at 16px, so
@@ -1207,6 +1250,15 @@ html, body { overflow-x: clip; }
     #controls figcaption,
     #fluids figcaption,
     #fluids .text-xs { font-size: 0.8125rem; }
+
+    /* Gallery photos: a shorter 16:10 crop, so one photo and its caption
+       fit in about half a screen instead of a whole one. */
+    #controls figure img,
+    #fluids figure img { aspect-ratio: 16 / 10 !important; }
+    #controls .grid,
+    #fluids .grid { gap: 1rem; }
+    #controls figcaption,
+    #fluids figcaption { padding: 0.6rem 0.9rem 0.75rem; }
 
     /* Show all / Show fewer: at least 44px tall to tap. */
     .fold > .fold-btn { padding-top: 0.8rem; padding-bottom: 0.8rem; }
